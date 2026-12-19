@@ -61,6 +61,16 @@
   .small { font-size:12.5px; color:var(--muted); }
   .compare { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
   @media (max-width:900px) { .compare { grid-template-columns:1fr; } }
+  .viewer-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  @media (max-width:900px) { .viewer-grid { grid-template-columns:1fr; } }
+  .btnlink { display:inline-block; padding:9px 15px; border:1px solid var(--accent); border-radius:999px; font-weight:600; margin-top:6px; }
+  .btnlink:hover { background:#12201b; text-decoration:none; }
+  .scene-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:6px 16px; margin-bottom:4px; }
+  .scene-head h2 { margin:0; }
+  .scene-meta { color:var(--muted); font-size:13px; }
+  .scene-index { display:flex; flex-wrap:wrap; gap:8px 12px; font-weight:600; }
+  .scene-index a { padding:3px 11px; border:1px solid var(--line); border-radius:999px; background:var(--panel); }
+  section:target { background:#101820; }
   @media (max-width:640px) {
     header { padding:30px 14px 20px; }
     section { padding:26px 14px; }
@@ -78,9 +88,11 @@
     <h1>Depth Anything 3 <span>· DA3-SMALL on thesis scenes</span></h1>
     <p class="lede"><b>Depth Anything 3 (DA3)</b> is a feed-forward visual-geometry foundation model from ByteDance Seed that takes a set of
       unposed RGB views and predicts consistent per-view <b>depth maps, confidence, camera intrinsics and camera extrinsics (poses)</b> in one forward pass —
-      no COLMAP / SfM needed. This page shows what its smallest checkpoint (<code>DA3-SMALL</code>, 34.3 M parameters) produces on two scenes of the thesis
-      pipeline, run locally on CPU, next to the pipeline's photogrammetry baseline.</p>
+      no COLMAP / SfM needed. This page shows what its smallest checkpoint (<code>DA3-SMALL</code>, 34.3 M parameters) produces on nine scenes of the thesis
+      pipeline, run locally on CPU, next to the pipeline's photogrammetry baseline. Two scenes are detailed below; the other seven get the same baseline-vs-DA3
+      cards on the <a href="scenes.html">All scenes page</a>.</p>
     <div class="links">
+      <a href="scenes.html">All 9 scenes · per-scene comparison →</a>
       <a href="https://github.com/ByteDance-Seed/Depth-Anything-3" target="_blank" rel="noopener">GitHub · ByteDance-Seed/Depth-Anything-3 ↗</a>
       <a href="https://huggingface.co/depth-anything/DA3-SMALL" target="_blank" rel="noopener">HF · DA3-SMALL (used) ↗</a>
       <a href="https://huggingface.co/depth-anything/DA3-BASE" target="_blank" rel="noopener">HF · DA3-BASE ↗</a>
@@ -133,7 +145,7 @@
   </div>
 </section>
 
-<section>
+<section id="result-1">
   <div class="wrap">
     <h2>Result 1 · templeRing — primary benchmark</h2>
     <p>Temple of the Masks, 640×480, 47 frames in the thesis scene (360° ring around the object). DA3-SMALL saw <b>16 azimuth-even frames</b> at
@@ -160,7 +172,7 @@
       </figure>
     </div>
     <div class="panel" style="margin-top:14px">
-      <div class="tablewrap"><table class="kv"><tr><th>Scene</th><td>templeRing (47 frames available; thesis benchmark)</td></tr>
+      <div class="tablewrap"><table class="kv"><tr><th>Scene</th><td>templeRing (47 frames available; thesis scene)</td></tr>
 <tr><th>DA3 model</th><td>DA3-SMALL · 34,299,463 params · HF `depth-anything/DA3-SMALL` @ `e08cab65ca0e`</td></tr>
 <tr><th>Input views</th><td>16 frames (azimuth-even selection by `select_views.py`)</td></tr>
 <tr><th>Processing resolution</th><td>504 px long side → 504×378 px per view</td></tr>
@@ -200,7 +212,7 @@
   </div>
 </section>
 
-<section>
+<section id="result-2">
   <div class="wrap">
     <h2>Result 2 · fine_octopus — second scene</h2>
     <p>51 frames (600×600), <b>12 azimuth-even frames</b> processed by DA3-SMALL at 504×504 px.</p>
@@ -243,7 +255,7 @@
       </figure>
     </div>
     <div class="panel" style="margin-top:14px">
-      <div class="tablewrap"><table class="kv"><tr><th>Scene</th><td>fine_octopus (51 frames available; thesis benchmark)</td></tr>
+      <div class="tablewrap"><table class="kv"><tr><th>Scene</th><td>fine_octopus (51 frames available; thesis scene)</td></tr>
 <tr><th>DA3 model</th><td>DA3-SMALL · 34,299,463 params · HF `depth-anything/DA3-SMALL` @ `e08cab65ca0e`</td></tr>
 <tr><th>Input views</th><td>12 frames (azimuth-even selection by `select_views.py`)</td></tr>
 <tr><th>Processing resolution</th><td>504 px long side → 504×504 px per view</td></tr>
@@ -255,6 +267,27 @@
 <tr><th>Web point-cloud GLB</th><td>160,000 points (random subsample, seed 42) · 2.56 MB</td></tr>
 <tr><th>Poisson mesh (post-hoc)</th><td>139,999 triangles / 70,187 vertices · 2.80 MB · not watertight</td></tr></table></div>
     </div>
+  </div>
+</section>
+
+<section id="all-scenes">
+  <div class="wrap">
+    <h2>All 9 scenes — cross-scene summary</h2>
+    <p>Same pipeline on every thesis scene that has a usable scene folder: DA3-SMALL, <code>process_res=504</code>, 12 azimuth-even views (16 for templeRing),
+      CPU, thesis object masks + official-exporter confidence threshold, then a post-hoc open3d Poisson mesh. The 7 scenes marked <code>scenes.html</code> have
+      their three viewer cards (baseline, DA3 point cloud, DA3 Poisson mesh) and per-scene stats on the <a href="scenes.html">All scenes page</a>.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Scene</th><th>DA3 views / frames</th><th>Processed px</th><th>Inference + export</th><th>Peak RSS</th><th>Object points</th><th>DA3 web GLBs</th><th>Baseline web GLB</th><th>Detail</th></tr></thead>
+        <tbody>
+          <tr><td><b>templeRing</b></td><td>16 / 47</td><td>504×378</td><td>263.1 s</td><td>1,142 MB</td><td>719,280 (≥ 1.05)</td><td>4.80 MB pts · 2.83 MB Poisson</td><td>1.95 MB · 64,979 tris</td><td><a href="#result-1">this page ↗</a></td></tr><tr><td><b>fine_octopus</b></td><td>12 / 51</td><td>504×504</td><td>243.4 s</td><td>1,972 MB</td><td>217,024 (≥ 4.29)</td><td>2.56 MB pts · 2.80 MB Poisson</td><td>2.93 MB · 60,000 tris</td><td><a href="#result-2">this page ↗</a></td></tr><tr><td><b>bust</b></td><td>12 / 52</td><td>336×504</td><td>306.4 s</td><td>1,087 MB</td><td>925,284 (≥ 1.07)</td><td>3.20 MB pts · 2.81 MB Poisson</td><td>2.18 MB · 60,000 tris</td><td><a href="scenes.html#bust">scenes.html ↗</a></td></tr><tr><td><b>ganesha</b></td><td>12 / 55</td><td>238×504</td><td>257.6 s</td><td>924 MB</td><td>126,546 (≥ 1.23)</td><td>2.02 MB pts · 2.81 MB Poisson</td><td>3.10 MB · 59,996 tris</td><td><a href="scenes.html#ganesha">scenes.html ↗</a></td></tr><tr><td><b>fine_dino_skull</b></td><td>12 / 66</td><td>504×504</td><td>564.0 s</td><td>1,582 MB</td><td>378,506 (≥ 1.09)</td><td>3.20 MB pts · 2.80 MB Poisson</td><td>9.57 MB · 154,302 tris</td><td><a href="scenes.html#fine_dino_skull">scenes.html ↗</a></td></tr><tr><td><b>fine_plant</b></td><td>12 / 45</td><td>504×504</td><td>564.0 s</td><td>1,591 MB</td><td>195,221 (≥ 5.01)</td><td>3.12 MB pts · 2.25 MB Poisson</td><td>1.68 MB · 45,122 tris</td><td><a href="scenes.html#fine_plant">scenes.html ↗</a></td></tr><tr><td><b>dinoRing</b></td><td>12 / 48</td><td>504×378</td><td>230.2 s</td><td>1,259 MB</td><td>462,952 (≥ 1.05)</td><td>3.20 MB pts · 2.83 MB Poisson</td><td>1.95 MB · 64,999 tris</td><td><a href="scenes.html#dinoRing">scenes.html ↗</a></td></tr><tr><td><b>fine_fence</b></td><td>12 / 53</td><td>504×504</td><td>264.8 s</td><td>1,952 MB</td><td>181,171 (≥ 3.49)</td><td>2.90 MB pts · 2.82 MB Poisson</td><td>1.86 MB · 64,290 tris</td><td><a href="scenes.html#fine_fence">scenes.html ↗</a></td></tr><tr><td><b>fine_flower</b></td><td>12 / 60</td><td>504×336</td><td>183.9 s</td><td>1,353 MB</td><td>153,772 (≥ 1.45)</td><td>2.45 MB pts · 2.80 MB Poisson</td><td>1.91 MB · 64,884 tris</td><td><a href="scenes.html#fine_flower">scenes.html ↗</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">Times are wall-clock on this shared 4c/8t CPU (two inference jobs at a time with <code>torch.set_num_threads(3)</code> for the extended scenes; other workers active), not a clean benchmark.
+      DA3 web GLBs: masked point cloud (200k points for extended scenes, 160k for fine_octopus, 300k for the 16-view templeRing card) and the post-hoc Poisson mesh (≤140k triangles).
+      Baseline GLBs: shared <code>_shared/baseline</code> copies where available, the TripoSR showcase's copy for fine_dino_skull, and copies optimised here for fine_fence / fine_flower (vertex-colour baked; see the All scenes page).</p>
+    <p><a class="btnlink" href="scenes.html">Open the per-scene comparison cards for the 7 additional scenes →</a></p>
   </div>
 </section>
 
@@ -283,7 +316,7 @@
       </table>
     </div>
     <p class="small">Frame order in <code>templeRing/images</code> is not azimuthal (e.g. templeR0001 and templeR0030 are 0.0° apart in the thesis COLMAP ring), so the index-even pilot is an uneven angular subset.
-      The azimuth-even runs use <code>select_views.py</code>. All runs: DA3-SMALL, <code>process_res=504</code>, CPU, Intel Core i3-10100 (4 cores / 8 threads). Times include model pre-processing, forward pass and official export. Import of the Python package (22.3–68.2 s across the 5 runs) and model load (3.1–11.6 s) are reported separately in results.json; per run: templeRing 16-view 68.2 s / 9.2 s; templeRing 12-view azimuth-even 61.4 s / 11.6 s; templeRing 12-view pilot 23.5 s / 3.1 s; fine_octopus 12-view 61.3 s / 11.6 s; templeRing 16-view pose-conditioned 22.3 s / 4.2 s.
+      The azimuth-even runs use <code>select_views.py</code>. All runs: DA3-SMALL, <code>process_res=504</code>, CPU, Intel Core i3-10100 (4 cores / 8 threads). Times include model pre-processing, forward pass and official export. Import of the Python package (22.3–97.6 s across the 12 runs) and model load (3.1–38.7 s) are reported separately in results.json; per run: templeRing 16-view 68.2 s / 9.2 s; templeRing 12-view azimuth-even 61.4 s / 11.6 s; templeRing 12-view pilot 23.5 s / 3.1 s; fine_octopus 12-view 61.3 s / 11.6 s; templeRing 16-view pose-conditioned 22.3 s / 4.2 s; bust_n12az_res504 96.2 s / 15.0 s; ganesha_n12az_res504 96.2 s / 15.0 s; fine_dino_skull_n12az_res504 70.4 s / 38.7 s; fine_plant_n12az_res504 70.4 s / 38.6 s; dinoRing_n12az_res504 55.9 s / 15.4 s; fine_fence_n12az_res504 55.9 s / 15.4 s; fine_flower_n12az_res504 97.6 s / 11.8 s.
       The machine was shared with other workers while these runs executed (the 12-view azimuth-even and fine_octopus runs ran concurrently, the 16-view runs mostly alone), so wall-clock times are contended and not a clean single-job benchmark. *The pilot's peak RAM was not captured because its Win32 memory query returned 0; the psutil-based measurement was added afterwards. The pose-conditioned run used the thesis COLMAP poses + intrinsics for the same 16 frames.</p>
   </div>
 </section>
@@ -298,9 +331,11 @@
       <li><b>Post-processing is ours.</b> Mask-based object isolation and Poisson meshing are not part of DA3. The Poisson mesh is vertex-coloured from the nearest input point (no texture), decimated to 140k triangles, and not watertight.</li>
       <li><b>Resolution.</b> DA3 processed every frame at 504 px on the long side (504×378 for templeRing, 504×504 for fine_octopus); higher resolutions were not tested (CPU time budget).</li>
       <li><b>Relative scale.</b> Depth and poses are predicted up to an unknown scale; outputs were normalised for viewing. No metric scale claim.</li>
-      <li><b>View selection uses thesis COLMAP cameras only to pick frames</b> (azimuth-even); in the pose-free runs DA3 received RGB frames only, no poses, no intrinsics.</li>
+      <li><b>View selection uses thesis cameras only to pick frames</b> (azimuth-even, from <code>cameras/camera_models.json</code>); in the pose-free runs DA3 received RGB frames only, no poses, no intrinsics. For <code>dinoRing</code>, <code>fine_fence</code> and <code>fine_flower</code> that camera file comes from a calibration/txt source (<code>dinoR_par.txt</code>, <code>fence_calibrations.json</code>, <code>flower_calibrations.json</code>) rather than the COLMAP sparse folder — see the All scenes page.</li>
+      <li><b>Extended scenes (7 more: bust, ganesha, fine_dino_skull, fine_plant, dinoRing, fine_fence, fine_flower).</b> Same 12-view CPU pipeline on the <a href="scenes.html">All scenes page</a>; each card pairs the pipeline baseline with the DA3 point cloud and Poisson mesh. Results are consistently partial/lumpy: recognizable silhouettes on bust, ganesha, fine_dino_skull and dinoRing, a ragged blob for fine_plant, and lost thin structure (leaves, limbs, trunk) everywhere. See the per-scene notes there.</li>
+      <li><b>Baselines for the extended scenes were not all made the same way.</b> bust, ganesha, fine_plant and dinoRing use the shared <code>_shared/baseline</code> copies; fine_dino_skull reuses the TripoSR showcase's existing copy (9.57 MB, textured); fine_fence and fine_flower were optimised here from the pipeline's 137–168 MB <code>final/object_display.glb</code> with texture baked to vertex colours (their per-triangle UV atlases stalled UV-preserving simplification at 16–30 MB).</li>
       <li><b>Pose-conditioned extra run.</b> The same 16 frames were also run with the thesis COLMAP extrinsics/intrinsics passed to DA3 as conditioning (<code>run_da3.py --colmap-cameras</code>): depth was rescaled by DA3 to the COLMAP poses and 729,194 object points survived the mask + conf ≥ 1.69 filter (pose-free: 719,280 points at conf ≥ 1.05). Its point cloud was not meshed and is not shown as a viewer card; numbers are in the table above and in results.json. This mode is not pose estimation by DA3 — it uses the baseline's own SfM poses.</li>
-      <li><b>Not run:</b> DA3-BASE (542 MB), <code>use_ray_pose=True</code>, larger view counts (e.g. all 47/51 frames), higher processing resolution, GPU inference, Gaussian-splat export (needs DA3-GIANT). All runs used DA3-SMALL at 504 px on CPU with 12–16 views.</li>
+      <li><b>Not run:</b> DA3-BASE (542 MB), <code>use_ray_pose=True</code>, larger view counts (e.g. all 47–66 frames of a scene), higher processing resolution, GPU inference, Gaussian-splat export (needs DA3-GIANT), and the optional extras named in the follow-up (templeSparse/dinoSparse, ignatius). All runs used DA3-SMALL at 504 px on CPU with 12–16 views.</li>
       <li><b>No ground truth.</b> Proxy/visual comparison only; no geometric-accuracy claim is made. Input photos are not published on this page — every 3D asset shown is a reconstructed output.</li>
       <li><b>Software quirks.</b> The repo pins nothing; with <code>torch 2.16.0+cpu</code> the import failed (<code>torch.jit.script</code> missing), so the venv uses <code>torch 2.9.1+cpu</code> / <code>torchvision 0.24.1+cpu</code> (matching the thesis venv's torch version), <code>numpy 1.26.4</code>, <code>pycolmap 4.2.1</code>, <code>open3d 0.20.0</code>. The first pilot run recorded <code>peak_rss_mb: 0.0</code> due to a failed Win32 memory query; the fixed script (psutil <code>peak_wset</code>) is used for all later runs, and the pilot's RSS is shown as not measured.</li>
     </ul>
@@ -310,7 +345,7 @@
 
 <footer>
   <div class="wrap">
-    Generated from measured run records (2026-12-19T16:36:12Z). Model: Depth Anything 3 — DA3-SMALL (depth-anything/DA3-SMALL @ e08cab65ca0e, Apache-2.0), code ByteDance-Seed/Depth-Anything-3.
+    Generated from measured run records (2026-12-19T18:35:22Z). Model: Depth Anything 3 — DA3-SMALL (depth-anything/DA3-SMALL @ e08cab65ca0e, Apache-2.0), code ByteDance-Seed/Depth-Anything-3.
     Viewer: bundled model-viewer 0.8.2. Baseline copies from the shared showcase assets (obj3d photogrammetry pipeline). No input photographs are included on this page.
   </div>
 </footer>
