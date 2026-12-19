@@ -86,10 +86,10 @@
   <div class="wrap">
     <div class="kicker">Thesis supplementary showcase · all scenes</div>
     <h1>All scenes <span>· DA3-SMALL vs the pipeline baseline</span></h1>
-    <p class="lede">Seven more thesis scenes run through the same CPU pipeline as the main page: <b>DA3-SMALL</b> (<code>depth-anything/DA3-SMALL</code> @ <code>e08cab65ca0e</code>),
-      <code>process_res=504</code>, 12 azimuth-even views from <code>cameras/camera_models.json</code>, thesis object masks + the official-exporter confidence threshold, then a
-      post-hoc open3d Poisson mesh. Each card shows the pipeline's photogrammetry baseline next to the DA3 point cloud and the Poisson mesh. Proxy / visual comparison only —
-      no ground-truth geometry exists for these scenes, so no accuracy number is claimed.</p>
+    <p class="lede">Ten more thesis scenes run through the same CPU pipeline as the main page: <b>DA3-SMALL</b> (<code>depth-anything/DA3-SMALL</code> @ <code>e08cab65ca0e</code>),
+      <code>process_res=504</code>, 12 azimuth-even views from the read-only <code>camera_models.json</code> (16 = all frames for the 16-frame sparse scenes <code>templeSparse</code> / <code>dinoSparse</code>),
+      thesis object masks + the official-exporter confidence threshold, then a post-hoc open3d Poisson mesh. Each card shows the pipeline's photogrammetry baseline next to the
+      DA3 point cloud and the Poisson mesh. Proxy / visual comparison only — no ground-truth geometry exists for these scenes, so no accuracy number is claimed.</p>
     <div class="links">
       <a href="./index.html">← Main page (templeRing, fine_octopus, method)</a>
       <a href="https://github.com/ByteDance-Seed/Depth-Anything-3" target="_blank" rel="noopener">GitHub · ByteDance-Seed/Depth-Anything-3 ↗</a>
@@ -102,11 +102,12 @@
 <section>
   <div class="wrap">
     <div class="scene-index">
-      <a href="#bust">bust</a> · <a href="#ganesha">ganesha</a> · <a href="#fine_dino_skull">fine_dino_skull</a> · <a href="#fine_plant">fine_plant</a> · <a href="#dinoRing">dinoRing</a> · <a href="#fine_fence">fine_fence</a> · <a href="#fine_flower">fine_flower</a>
+      <a href="#bust">bust</a> · <a href="#ganesha">ganesha</a> · <a href="#fine_dino_skull">fine_dino_skull</a> · <a href="#fine_plant">fine_plant</a> · <a href="#dinoRing">dinoRing</a> · <a href="#fine_fence">fine_fence</a> · <a href="#fine_flower">fine_flower</a> · <a href="#templeSparse">templeSparse</a> · <a href="#dinoSparse">dinoSparse</a> · <a href="#ignatius">ignatius</a>
     </div>
-    <p class="small" style="margin-top:10px">Jump to: the seven scenes above. templeRing and fine_octopus are detailed on the <a href="./index.html">main page</a>.
-      Every DA3 card is a reconstruction output (masked DA3 depth unprojected with DA3-predicted poses; Poisson surface fitted to those points); no input photographs are shown.
-      Each 12-view run used <code>torch.set_num_threads(3)</code>, with two inference jobs at a time on the shared CPU; wall-clock times are contended, not a clean benchmark.</p>
+    <p class="small" style="margin-top:10px">Jump to: the ten scenes above. templeRing and fine_octopus are detailed on the <a href="./index.html">main page</a>, so all 12 thesis
+      comparison scenes are covered on this site. Every DA3 card is a reconstruction output (masked DA3 depth unprojected with DA3-predicted poses; Poisson surface fitted to those
+      points); no input photographs are shown. Each run (12 views; 16 for templeSparse / dinoSparse) used <code>torch.set_num_threads(3)</code>, with two inference jobs at a time on
+      the shared CPU; wall-clock times are contended, not a clean benchmark.</p>
   </div>
 </section>
 
@@ -154,7 +155,7 @@
 <tr><th>Masked object points</th><td>925,284 of 1,219,277 conf-filtered points (conf ≥ 1.07)</td></tr>
 <tr><th>Web point-cloud GLB</th><td>200,000 points (random subsample, seed 42) · 3.20 MB</td></tr>
 <tr><th>Poisson mesh (post-hoc)</th><td>140,000 triangles / 70,626 vertices · 2.81 MB · not watertight</td></tr>
-<tr><th>Camera source</th><td><code>cameras/camera_models.json</code> → <code>cameras/sparse/0</code> (used only for frame selection; DA3 received RGB frames only)</td></tr>
+<tr><th>Camera source</th><td><code>scenes/bust/cameras/camera_models.json</code> → <code>cameras/sparse/0</code> (used only for frame selection; DA3 received RGB frames only)</td></tr>
 <tr><th>Baseline web GLB</th><td>60,000 faces / 54,537 vertices · 2.18 MB · texture:(1024, 354) RGB · source 14.77 MB / 160,784 faces</td></tr>
 <tr><th>Baseline provenance</th><td>web-optimised copy from _shared/baseline (shared showcase tooling; pipeline final/object_display.glb)</td></tr></table></div>
     </div>
@@ -203,7 +204,7 @@
 <tr><th>Masked object points</th><td>126,546 of 863,654 conf-filtered points (conf ≥ 1.23)</td></tr>
 <tr><th>Web point-cloud GLB</th><td>126,472 points (random subsample, seed 42) · 2.02 MB</td></tr>
 <tr><th>Poisson mesh (post-hoc)</th><td>140,000 triangles / 70,756 vertices · 2.81 MB · not watertight</td></tr>
-<tr><th>Camera source</th><td><code>cameras/camera_models.json</code> → <code>cameras/sparse/0</code> (used only for frame selection; DA3 received RGB frames only)</td></tr>
+<tr><th>Camera source</th><td><code>scenes/ganesha/cameras/camera_models.json</code> → <code>cameras/sparse/0</code> (used only for frame selection; DA3 received RGB frames only)</td></tr>
 <tr><th>Baseline web GLB</th><td>59,996 faces / 70,850 vertices · 3.10 MB · texture:(1024, 303) RGB · source 25.23 MB / 342,530 faces</td></tr>
 <tr><th>Baseline provenance</th><td>web-optimised copy from _shared/baseline (shared showcase tooling; pipeline final/object_display.glb)</td></tr></table></div>
     </div>
@@ -252,7 +253,7 @@
 <tr><th>Masked object points</th><td>378,506 of 1,828,916 conf-filtered points (conf ≥ 1.09)</td></tr>
 <tr><th>Web point-cloud GLB</th><td>200,000 points (random subsample, seed 42) · 3.20 MB</td></tr>
 <tr><th>Poisson mesh (post-hoc)</th><td>139,999 triangles / 70,049 vertices · 2.80 MB · not watertight</td></tr>
-<tr><th>Camera source</th><td><code>cameras/camera_models.json</code> → <code>cameras/sparse/0</code> (used only for frame selection; DA3 received RGB frames only)</td></tr>
+<tr><th>Camera source</th><td><code>scenes/fine_dino_skull/cameras/camera_models.json</code> → <code>cameras/sparse/0</code> (used only for frame selection; DA3 received RGB frames only)</td></tr>
 <tr><th>Baseline web GLB</th><td>154,302 faces / 236,720 vertices · 9.57 MB · texture:(1024, 347) RGB · source 64.80 MB</td></tr>
 <tr><th>Baseline provenance</th><td>copied from showcase/triposr/site/baseline/fine_dino_skull.glb (TripoSR showcase worker's locally built web baseline of the pipeline's final/object_display.glb)</td></tr></table></div>
     </div>
@@ -301,7 +302,7 @@
 <tr><th>Masked object points</th><td>195,221 of 1,828,915 conf-filtered points (conf ≥ 5.01)</td></tr>
 <tr><th>Web point-cloud GLB</th><td>195,110 points (random subsample, seed 42) · 3.12 MB</td></tr>
 <tr><th>Poisson mesh (post-hoc)</th><td>112,511 triangles / 56,274 vertices · 2.25 MB · not watertight</td></tr>
-<tr><th>Camera source</th><td><code>cameras/camera_models.json</code> → <code>cameras/sparse/0</code> (used only for frame selection; DA3 received RGB frames only)</td></tr>
+<tr><th>Camera source</th><td><code>scenes/fine_plant/cameras/camera_models.json</code> → <code>cameras/sparse/0</code> (used only for frame selection; DA3 received RGB frames only)</td></tr>
 <tr><th>Baseline web GLB</th><td>45,122 faces / 40,608 vertices · 1.68 MB · texture:(1024, 382) RGB · source 4.39 MB / 45,122 faces</td></tr>
 <tr><th>Baseline provenance</th><td>web-optimised copy from _shared/baseline (shared showcase tooling; pipeline final/object_display.glb)</td></tr></table></div>
     </div>
@@ -350,7 +351,7 @@
 <tr><th>Masked object points</th><td>462,952 of 499,585 conf-filtered points (conf ≥ 1.05)</td></tr>
 <tr><th>Web point-cloud GLB</th><td>200,000 points (random subsample, seed 42) · 3.20 MB</td></tr>
 <tr><th>Poisson mesh (post-hoc)</th><td>140,000 triangles / 71,665 vertices · 2.83 MB · not watertight</td></tr>
-<tr><th>Camera source</th><td><code>cameras/camera_models.json</code> → <code>cameras/dinoR_par.txt</code> (used only for frame selection; DA3 received RGB frames only)</td></tr>
+<tr><th>Camera source</th><td><code>scenes/dinoRing/cameras/camera_models.json</code> → <code>cameras/dinoR_par.txt</code> (used only for frame selection; DA3 received RGB frames only)</td></tr>
 <tr><th>Baseline web GLB</th><td>64,999 faces / 32,578 vertices · 1.95 MB · vertex-colour (COLOR_0), no texture · source 51.37 MB / 675,985 faces</td></tr>
 <tr><th>Baseline provenance</th><td>web-optimised copy from _shared/baseline (shared showcase tooling; pipeline final/object_display.glb)</td></tr></table></div>
     </div>
@@ -399,7 +400,7 @@
 <tr><th>Masked object points</th><td>181,171 of 1,828,915 conf-filtered points (conf ≥ 3.49)</td></tr>
 <tr><th>Web point-cloud GLB</th><td>181,171 points (random subsample, seed 42) · 2.90 MB</td></tr>
 <tr><th>Poisson mesh (post-hoc)</th><td>140,000 triangles / 71,237 vertices · 2.82 MB · not watertight</td></tr>
-<tr><th>Camera source</th><td><code>cameras/camera_models.json</code> → <code>fence_calibrations.json</code> (used only for frame selection; DA3 received RGB frames only)</td></tr>
+<tr><th>Camera source</th><td><code>scenes/fine_fence/cameras/camera_models.json</code> → <code>fence_calibrations.json</code> (used only for frame selection; DA3 received RGB frames only)</td></tr>
 <tr><th>Baseline web GLB</th><td>64,290 faces / 30,229 vertices · 1.86 MB · vertex-colour (COLOR_0), no texture · source 143.36 MB</td></tr>
 <tr><th>Baseline provenance</th><td>web-optimised here from final/object_display.glb (143.36 MB) with the shared _shared/_tooling scripts (provenance_detail) — topology-aware simplification stalled at 292,955 faces / 16.7 MB (fragmented per-triangle UV atlas even at error 0.3), so texture was baked to per-vertex colours and the position-welded mesh quadric-simplified to ~64k faces with bake_vcolor.mjs (same treatment the shared worker gave templeRing/dinoRing); plain GLB POSITION+NORMAL+COLOR_0, no texture</td></tr></table></div>
     </div>
@@ -448,9 +449,156 @@
 <tr><th>Masked object points</th><td>153,772 of 1,219,277 conf-filtered points (conf ≥ 1.45)</td></tr>
 <tr><th>Web point-cloud GLB</th><td>153,060 points (random subsample, seed 42) · 2.45 MB</td></tr>
 <tr><th>Poisson mesh (post-hoc)</th><td>140,000 triangles / 70,046 vertices · 2.80 MB · not watertight</td></tr>
-<tr><th>Camera source</th><td><code>cameras/camera_models.json</code> → <code>flower_calibrations.json</code> (used only for frame selection; DA3 received RGB frames only)</td></tr>
+<tr><th>Camera source</th><td><code>scenes/fine_flower/cameras/camera_models.json</code> → <code>flower_calibrations.json</code> (used only for frame selection; DA3 received RGB frames only)</td></tr>
 <tr><th>Baseline web GLB</th><td>64,884 faces / 31,330 vertices · 1.91 MB · vertex-colour (COLOR_0), no texture · source 176.01 MB</td></tr>
 <tr><th>Baseline provenance</th><td>web-optimised here from final/object_display.glb (176.01 MB) with the shared _shared/_tooling scripts (provenance_detail) — topology-aware simplification stalled at 498,755 faces / 29.5 MB (fragmented per-triangle UV atlas even at error 0.3), so texture was baked to per-vertex colours and the position-welded mesh quadric-simplified to ~65k faces with bake_vcolor.mjs (same treatment the shared worker gave templeRing/dinoRing); plain GLB POSITION+NORMAL+COLOR_0, no texture</td></tr></table></div>
+    </div>
+  </div>
+</section>
+<section id="templeSparse">
+  <div class="wrap">
+    <div class="scene-head"><h2>templeSparse</h2><span class="scene-meta">16 of 16 frames · 504×378 px · inference 675.9 s · peak RSS 1,396 MB</span></div>
+    <p>16 of 16 frames (640×480, sparse scene); masks, camera model (COLMAP sparse/0) and baseline come from scenes/templeSparseRing. All 16 views at 504 px: DA3 recovers the temple facade with its two doorways and bars, but the Poisson surface is lumpy with ragged walls/sheets and floaters, far from the baseline's complete textured temple. Baseline web copy (3.41 MB) was made here with build_glb.mjs: 312,746 → 60,000 faces, WebP 1024×550 texture.</p>
+    <div class="stats">
+      <div class="stat"><b>16 / 16</b><span>input frames used</span></div>
+      <div class="stat"><b>675.9 s</b><span>inference + export on CPU</span></div>
+      <div class="stat"><b>1,396 MB</b><span>peak process RAM (RSS)</span></div>
+      <div class="stat"><b>718,950</b><span>object points after mask + conf filter</span></div>
+    </div>
+    <div class="viewer-grid" style="margin-top:14px">
+      
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag base">Baseline · photogrammetry</span><span class="viewer-sub">60,000 tris · 3.41 MB · texture (1024, 550)</span></div>
+        <model-viewer src="assets/baseline/templeSparse.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="Baseline templeSparse photogrammetry mesh" 
+          style="width:100%;height:420px;background:#e9edf2;"></model-viewer>
+      </figure>
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag">Point cloud · DA3 depth + poses</span><span class="viewer-sub">200,000 pts · 3.20 MB · masked, vertex colours</span></div>
+        <model-viewer src="assets/da3/templeSparse_n16_res504_points.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="DA3-SMALL templeSparse point cloud" 
+          style="width:100%;height:420px;background:#171b22;"></model-viewer>
+      </figure>
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag">Fused mesh (post-hoc)</span><span class="viewer-sub">140,000 tris · 2.83 MB · vertex-coloured</span></div>
+        <model-viewer src="assets/da3/templeSparse_n16_res504_poisson.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="DA3-SMALL templeSparse Poisson mesh" 
+          style="width:100%;height:420px;background:#171b22;"></model-viewer>
+      </figure>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <div class="tablewrap"><table class="kv"><tr><th>Scene</th><td>templeSparse (16 frames available; thesis scene)</td></tr>
+<tr><th>DA3 model</th><td>DA3-SMALL · 34,299,463 params · HF `depth-anything/DA3-SMALL` @ `e08cab65ca0e`</td></tr>
+<tr><th>Input views</th><td>16 frames — all frames of the 16-image sparse scene (azimuth-even selection by `select_views.py`)</td></tr>
+<tr><th>Processing resolution</th><td>504 px long side → 504×378 px per view</td></tr>
+<tr><th>Device</th><td>CPU (Intel Core i3-10100 (4 cores / 8 threads)), torch 2.9.1+cpu; VRAM used 0 MB</td></tr>
+<tr><th>Runtime</th><td>import 93.2 s + model load 14.9 s + inference & export 675.9 s</td></tr>
+<tr><th>Peak RAM (RSS)</th><td>1,395.9 MB (process peak working set)</td></tr>
+<tr><th>Official DA3 GLB</th><td>500,000 points (full scene, no cameras) · 8.00 MB</td></tr>
+<tr><th>Masked object points</th><td>718,950 of 1,344,328 conf-filtered points (conf ≥ 1.05)</td></tr>
+<tr><th>Web point-cloud GLB</th><td>200,000 points (random subsample, seed 42) · 3.20 MB</td></tr>
+<tr><th>Poisson mesh (post-hoc)</th><td>140,000 triangles / 71,605 vertices · 2.83 MB · not watertight</td></tr>
+<tr><th>Camera source</th><td><code>scenes/templeSparseRing/cameras/camera_models.json</code> → <code>cameras/sparse/0</code> (used only for frame selection; DA3 received RGB frames only)</td></tr>
+<tr><th>Baseline web GLB</th><td>60,000 faces / 78,889 vertices · 3.41 MB · texture:(1024, 550) RGB · source 23.68 MB</td></tr>
+<tr><th>Baseline provenance</th><td>web-optimised here from scenes/templeSparseRing/final/object_display.glb with the shared _shared/_tooling scripts (provenance_detail) — build_glb.mjs defaults worked (UV atlas connected): source normals dropped, vertices welded, meshoptimizer quadric simplification 312,746 → 60,000 faces, recomputed smooth normals, baseColor texture resized to 1024×550 and encoded WebP (q82)</td></tr></table></div>
+    </div>
+  </div>
+</section>
+<section id="dinoSparse">
+  <div class="wrap">
+    <div class="scene-head"><h2>dinoSparse</h2><span class="scene-meta">16 of 16 frames · 504×378 px · inference 676.0 s · peak RSS 1,430 MB</span></div>
+    <p>16 of 16 frames (640×480, sparse scene); masks, camera model (from dinoSR_par.txt, Middlebury format) and baseline come from scenes/dinoSparseRing. All 16 views at 504 px: DA3 gives a pale, rounded lumpy body; the baseline's plates, head/neck and tail are not resolved. Baseline web copy (3.01 MB) was made here with build_glb.mjs: 568,578 → 60,000 faces, WebP 1024×604 texture.</p>
+    <div class="stats">
+      <div class="stat"><b>16 / 16</b><span>input frames used</span></div>
+      <div class="stat"><b>676.0 s</b><span>inference + export on CPU</span></div>
+      <div class="stat"><b>1,430 MB</b><span>peak process RAM (RSS)</span></div>
+      <div class="stat"><b>951,012</b><span>object points after mask + conf filter</span></div>
+    </div>
+    <div class="viewer-grid" style="margin-top:14px">
+      
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag base">Baseline · photogrammetry</span><span class="viewer-sub">60,000 tris · 3.01 MB · texture (1024, 604)</span></div>
+        <model-viewer src="assets/baseline/dinoSparse.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="Baseline dinoSparse photogrammetry mesh" 
+          style="width:100%;height:420px;background:#e9edf2;"></model-viewer>
+      </figure>
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag">Point cloud · DA3 depth + poses</span><span class="viewer-sub">200,000 pts · 3.20 MB · masked, vertex colours</span></div>
+        <model-viewer src="assets/da3/dinoSparse_n16_res504_points.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="DA3-SMALL dinoSparse point cloud" 
+          style="width:100%;height:420px;background:#171b22;"></model-viewer>
+      </figure>
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag">Fused mesh (post-hoc)</span><span class="viewer-sub">140,000 tris · 2.81 MB · vertex-coloured</span></div>
+        <model-viewer src="assets/da3/dinoSparse_n16_res504_poisson.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="DA3-SMALL dinoSparse Poisson mesh" 
+          style="width:100%;height:420px;background:#171b22;"></model-viewer>
+      </figure>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <div class="tablewrap"><table class="kv"><tr><th>Scene</th><td>dinoSparse (16 frames available; thesis scene)</td></tr>
+<tr><th>DA3 model</th><td>DA3-SMALL · 34,299,463 params · HF `depth-anything/DA3-SMALL` @ `e08cab65ca0e`</td></tr>
+<tr><th>Input views</th><td>16 frames — all frames of the 16-image sparse scene (azimuth-even selection by `select_views.py`)</td></tr>
+<tr><th>Processing resolution</th><td>504 px long side → 504×378 px per view</td></tr>
+<tr><th>Device</th><td>CPU (Intel Core i3-10100 (4 cores / 8 threads)), torch 2.9.1+cpu; VRAM used 0 MB</td></tr>
+<tr><th>Runtime</th><td>import 93.2 s + model load 14.8 s + inference & export 676.0 s</td></tr>
+<tr><th>Peak RAM (RSS)</th><td>1,430.2 MB (process peak working set)</td></tr>
+<tr><th>Official DA3 GLB</th><td>500,000 points (full scene, no cameras) · 8.00 MB</td></tr>
+<tr><th>Masked object points</th><td>951,012 of 982,734 conf-filtered points (conf ≥ 1.05)</td></tr>
+<tr><th>Web point-cloud GLB</th><td>200,000 points (random subsample, seed 42) · 3.20 MB</td></tr>
+<tr><th>Poisson mesh (post-hoc)</th><td>140,000 triangles / 70,588 vertices · 2.81 MB · not watertight</td></tr>
+<tr><th>Camera source</th><td><code>scenes/dinoSparseRing/cameras/camera_models.json</code> → <code>cameras/dinoSR_par.txt</code> (used only for frame selection; DA3 received RGB frames only)</td></tr>
+<tr><th>Baseline web GLB</th><td>60,000 faces / 67,916 vertices · 3.01 MB · texture:(1024, 604) RGB · source 42.08 MB</td></tr>
+<tr><th>Baseline provenance</th><td>web-optimised here from scenes/dinoSparseRing/final/object_display.glb with the shared _shared/_tooling scripts (provenance_detail) — build_glb.mjs defaults worked (UV atlas connected): source normals dropped, vertices welded, meshoptimizer quadric simplification 568,578 → 60,000 faces, recomputed smooth normals, baseColor texture resized to 1024×604 and encoded WebP (q82)</td></tr></table></div>
+    </div>
+  </div>
+</section>
+<section id="ignatius">
+  <div class="wrap">
+    <div class="scene-head"><h2>ignatius</h2><span class="scene-meta">12 of 66 frames · 504×280 px · inference 367.1 s · peak RSS 986 MB</span></div>
+    <p>12 of 66 frames (1920×1080 → processed 280×504), masks/camera model/baseline from output/iter2_coverage. Outdoor scene (seated statue on a pedestal in a courtyard), wide depth range in DA3's relative depth (0.17–7.51). The masked 12-view result is a partial, lumpy statue-on-pedestal mass with floaters and some background colour bleeding at the silhouette; the baseline (iter2_coverage/final/object.glb, 58,120 faces, texture 2048×1206) is copied unchanged at 5.90 MB.</p>
+    <div class="stats">
+      <div class="stat"><b>12 / 66</b><span>input frames used</span></div>
+      <div class="stat"><b>367.1 s</b><span>inference + export on CPU</span></div>
+      <div class="stat"><b>986 MB</b><span>peak process RAM (RSS)</span></div>
+      <div class="stat"><b>190,094</b><span>object points after mask + conf filter</span></div>
+    </div>
+    <div class="viewer-grid" style="margin-top:14px">
+      
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag base">Baseline · photogrammetry</span><span class="viewer-sub">58,120 tris · 5.90 MB · texture (2048, 1206)</span></div>
+        <model-viewer src="assets/baseline/ignatius.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="Baseline ignatius photogrammetry mesh" 
+          style="width:100%;height:420px;background:#e9edf2;"></model-viewer>
+      </figure>
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag">Point cloud · DA3 depth + poses</span><span class="viewer-sub">190,053 pts · 3.04 MB · masked, vertex colours</span></div>
+        <model-viewer src="assets/da3/ignatius_n12az_res504_points.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="DA3-SMALL ignatius point cloud" 
+          style="width:100%;height:420px;background:#171b22;"></model-viewer>
+      </figure>
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag">Fused mesh (post-hoc)</span><span class="viewer-sub">139,999 tris · 2.82 MB · vertex-coloured</span></div>
+        <model-viewer src="assets/da3/ignatius_n12az_res504_poisson.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="DA3-SMALL ignatius Poisson mesh" 
+          style="width:100%;height:420px;background:#171b22;"></model-viewer>
+      </figure>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <div class="tablewrap"><table class="kv"><tr><th>Scene</th><td>ignatius (66 frames available; thesis scene)</td></tr>
+<tr><th>DA3 model</th><td>DA3-SMALL · 34,299,463 params · HF `depth-anything/DA3-SMALL` @ `e08cab65ca0e`</td></tr>
+<tr><th>Input views</th><td>12 frames of 66 (azimuth-even selection by `select_views.py` from `iter2_coverage/cameras/camera_models.json`)</td></tr>
+<tr><th>Processing resolution</th><td>504 px long side → 504×280 px per view</td></tr>
+<tr><th>Device</th><td>CPU (Intel Core i3-10100 (4 cores / 8 threads)), torch 2.9.1+cpu; VRAM used 0 MB</td></tr>
+<tr><th>Runtime</th><td>import 57.0 s + model load 9.0 s + inference & export 367.1 s</td></tr>
+<tr><th>Peak RAM (RSS)</th><td>986.4 MB (process peak working set)</td></tr>
+<tr><th>Official DA3 GLB</th><td>500,000 points (full scene, no cameras) · 8.00 MB</td></tr>
+<tr><th>Masked object points</th><td>190,094 of 1,016,064 conf-filtered points (conf ≥ 1.09)</td></tr>
+<tr><th>Web point-cloud GLB</th><td>190,053 points (random subsample, seed 42) · 3.04 MB</td></tr>
+<tr><th>Poisson mesh (post-hoc)</th><td>139,999 triangles / 70,982 vertices · 2.82 MB · not watertight</td></tr>
+<tr><th>Camera source</th><td><code>iter2_coverage/cameras/camera_models.json</code> → <code>cameras/sparse/0</code> (used only for frame selection; DA3 received RGB frames only)</td></tr>
+<tr><th>Baseline web GLB</th><td>58,120 faces / 173,761 vertices · 5.90 MB · texture:(2048, 1206) RGB · source 5.90 MB</td></tr>
+<tr><th>Baseline provenance</th><td>copied directly (unchanged) from output/iter2_coverage/final/object.glb — already 5.90 MB / 58,120 faces / texture 2048×1206, no web-optimisation needed</td></tr></table></div>
     </div>
   </div>
 </section>
@@ -461,28 +609,29 @@
     <div class="tablewrap">
       <table>
         <thead><tr><th>Scene</th><th>Faces / vertices</th><th>Web GLB</th><th>Source geometry (faces / bytes)</th><th>Encoding</th><th>Provenance</th></tr></thead>
-        <tbody><tr><td><b>bust</b></td><td>60,000 / 54,537</td><td>2.18 MB</td><td>160,784 / 14.77 MB</td><td>texture:(1024, 354) RGB</td><td>web-optimised copy from _shared/baseline (shared showcase tooling; pipeline final/object_display.glb)</td></tr><tr><td><b>ganesha</b></td><td>59,996 / 70,850</td><td>3.10 MB</td><td>342,530 / 25.23 MB</td><td>texture:(1024, 303) RGB</td><td>web-optimised copy from _shared/baseline (shared showcase tooling; pipeline final/object_display.glb)</td></tr><tr><td><b>fine_dino_skull</b></td><td>154,302 / 236,720</td><td>9.57 MB</td><td>– / 64.80 MB</td><td>texture:(1024, 347) RGB</td><td>copied from showcase/triposr/site/baseline/fine_dino_skull.glb (TripoSR showcase worker's locally built web baseline of the pipeline's final/object_display.glb)</td></tr><tr><td><b>fine_plant</b></td><td>45,122 / 40,608</td><td>1.68 MB</td><td>45,122 / 4.39 MB</td><td>texture:(1024, 382) RGB</td><td>web-optimised copy from _shared/baseline (shared showcase tooling; pipeline final/object_display.glb)</td></tr><tr><td><b>dinoRing</b></td><td>64,999 / 32,578</td><td>1.95 MB</td><td>675,985 / 51.37 MB</td><td>vertex-colour (COLOR_0), no texture</td><td>web-optimised copy from _shared/baseline (shared showcase tooling; pipeline final/object_display.glb)</td></tr><tr><td><b>fine_fence</b></td><td>64,290 / 30,229</td><td>1.86 MB</td><td>– / 143.36 MB</td><td>vertex-colour (COLOR_0), no texture</td><td>web-optimised here from final/object_display.glb (143.36 MB) with the shared _shared/_tooling scripts (provenance_detail) — topology-aware simplification stalled at 292,955 faces / 16.7 MB (fragmented per-triangle UV atlas even at error 0.3), so texture was baked to per-vertex colours and the position-welded mesh quadric-simplified to ~64k faces with bake_vcolor.mjs (same treatment the shared worker gave templeRing/dinoRing); plain GLB POSITION+NORMAL+COLOR_0, no texture</td></tr><tr><td><b>fine_flower</b></td><td>64,884 / 31,330</td><td>1.91 MB</td><td>– / 176.01 MB</td><td>vertex-colour (COLOR_0), no texture</td><td>web-optimised here from final/object_display.glb (176.01 MB) with the shared _shared/_tooling scripts (provenance_detail) — topology-aware simplification stalled at 498,755 faces / 29.5 MB (fragmented per-triangle UV atlas even at error 0.3), so texture was baked to per-vertex colours and the position-welded mesh quadric-simplified to ~65k faces with bake_vcolor.mjs (same treatment the shared worker gave templeRing/dinoRing); plain GLB POSITION+NORMAL+COLOR_0, no texture</td></tr></tbody>
+        <tbody><tr><td><b>bust</b></td><td>60,000 / 54,537</td><td>2.18 MB</td><td>160,784 / 14.77 MB</td><td>texture:(1024, 354) RGB</td><td>web-optimised copy from _shared/baseline (shared showcase tooling; pipeline final/object_display.glb)</td></tr><tr><td><b>ganesha</b></td><td>59,996 / 70,850</td><td>3.10 MB</td><td>342,530 / 25.23 MB</td><td>texture:(1024, 303) RGB</td><td>web-optimised copy from _shared/baseline (shared showcase tooling; pipeline final/object_display.glb)</td></tr><tr><td><b>fine_dino_skull</b></td><td>154,302 / 236,720</td><td>9.57 MB</td><td>– / 64.80 MB</td><td>texture:(1024, 347) RGB</td><td>copied from showcase/triposr/site/baseline/fine_dino_skull.glb (TripoSR showcase worker's locally built web baseline of the pipeline's final/object_display.glb)</td></tr><tr><td><b>fine_plant</b></td><td>45,122 / 40,608</td><td>1.68 MB</td><td>45,122 / 4.39 MB</td><td>texture:(1024, 382) RGB</td><td>web-optimised copy from _shared/baseline (shared showcase tooling; pipeline final/object_display.glb)</td></tr><tr><td><b>dinoRing</b></td><td>64,999 / 32,578</td><td>1.95 MB</td><td>675,985 / 51.37 MB</td><td>vertex-colour (COLOR_0), no texture</td><td>web-optimised copy from _shared/baseline (shared showcase tooling; pipeline final/object_display.glb)</td></tr><tr><td><b>fine_fence</b></td><td>64,290 / 30,229</td><td>1.86 MB</td><td>– / 143.36 MB</td><td>vertex-colour (COLOR_0), no texture</td><td>web-optimised here from final/object_display.glb (143.36 MB) with the shared _shared/_tooling scripts (provenance_detail) — topology-aware simplification stalled at 292,955 faces / 16.7 MB (fragmented per-triangle UV atlas even at error 0.3), so texture was baked to per-vertex colours and the position-welded mesh quadric-simplified to ~64k faces with bake_vcolor.mjs (same treatment the shared worker gave templeRing/dinoRing); plain GLB POSITION+NORMAL+COLOR_0, no texture</td></tr><tr><td><b>fine_flower</b></td><td>64,884 / 31,330</td><td>1.91 MB</td><td>– / 176.01 MB</td><td>vertex-colour (COLOR_0), no texture</td><td>web-optimised here from final/object_display.glb (176.01 MB) with the shared _shared/_tooling scripts (provenance_detail) — topology-aware simplification stalled at 498,755 faces / 29.5 MB (fragmented per-triangle UV atlas even at error 0.3), so texture was baked to per-vertex colours and the position-welded mesh quadric-simplified to ~65k faces with bake_vcolor.mjs (same treatment the shared worker gave templeRing/dinoRing); plain GLB POSITION+NORMAL+COLOR_0, no texture</td></tr><tr><td><b>templeSparse</b></td><td>60,000 / 78,889</td><td>3.41 MB</td><td>– / 23.68 MB</td><td>texture:(1024, 550) RGB</td><td>web-optimised here from scenes/templeSparseRing/final/object_display.glb with the shared _shared/_tooling scripts (provenance_detail) — build_glb.mjs defaults worked (UV atlas connected): source normals dropped, vertices welded, meshoptimizer quadric simplification 312,746 → 60,000 faces, recomputed smooth normals, baseColor texture resized to 1024×550 and encoded WebP (q82)</td></tr><tr><td><b>dinoSparse</b></td><td>60,000 / 67,916</td><td>3.01 MB</td><td>– / 42.08 MB</td><td>texture:(1024, 604) RGB</td><td>web-optimised here from scenes/dinoSparseRing/final/object_display.glb with the shared _shared/_tooling scripts (provenance_detail) — build_glb.mjs defaults worked (UV atlas connected): source normals dropped, vertices welded, meshoptimizer quadric simplification 568,578 → 60,000 faces, recomputed smooth normals, baseColor texture resized to 1024×604 and encoded WebP (q82)</td></tr><tr><td><b>ignatius</b></td><td>58,120 / 173,761</td><td>5.90 MB</td><td>– / 5.90 MB</td><td>texture:(2048, 1206) RGB</td><td>copied directly (unchanged) from output/iter2_coverage/final/object.glb — already 5.90 MB / 58,120 faces / texture 2048×1206, no web-optimisation needed</td></tr></tbody>
       </table>
     </div>
-    <p class="small">Source geometry is the pipeline's <code>final/object_display.glb</code>. Faces for fine_fence / fine_flower source counts are from the node simplifier log. The shared copies for bust, ganesha, fine_plant and dinoRing are built by the shared showcase tooling (weld → meshoptimizer quadric simplification → recomputed normals → WebP 1024 baseColor).</p>
+    <p class="small">Source geometry is the pipeline's <code>final/object_display.glb</code> (for templeSparse / dinoSparse: in the Ring folders; for ignatius: <code>iter2_coverage/final/object.glb</code>). Source face counts for fine_fence / fine_flower are from the node simplifier log; for templeSparse / dinoSparse the node log shows faces → 60,000. The shared copies for bust, ganesha, fine_plant and dinoRing are built by the shared showcase tooling (weld → meshoptimizer quadric simplification → recomputed normals → WebP 1024 baseColor).</p>
 
     <h2 style="margin-top:30px">Known gaps / notes (extended scenes)</h2>
     <ul class="gaps">
       <li><b>Partial, lumpy reconstructions.</b> With 12 views at 504 px, DA3-SMALL gets the overall silhouette of most objects but loses fine and thin structure (facial detail, limbs, leaves, teeth); the Poisson fit smooths and blobs it further. None of these results approaches the photogrammetry baseline's shape/texture fidelity visually.</li>
       <li><b>Unequal input budget.</b> Baselines come from all frames of each scene (COLMAP + dense MVS); DA3-SMALL saw 12 frames at 504 px on the long side. Object masks, confidence thresholding and Poisson meshing are our post-processing, not DA3.</li>
       <li><b>No official mesh.</b> DA3-SMALL's official export is a full-scene point cloud GLB (with background) + mini_npz; the masked object point cloud and Poisson mesh are post-hoc.</li>
-      <li><b>View selection.</b> 12 azimuth-even frames are chosen from the read-only <code>cameras/camera_models.json</code>; for dinoRing, fine_fence and fine_flower that file is derived from calibration/txt sources (<code>dinoR_par.txt</code>, <code>fence_calibrations.json</code>, <code>flower_calibrations.json</code>), not from a COLMAP sparse folder. fine_flower has no COLMAP sparse model at all; its cameras come from that calibration file. DA3 itself received RGB frames only.</li>
-      <li><b>Baseline provenance differs per scene.</b> bust, ganesha, fine_plant, dinoRing: shared <code>_shared/baseline</code> copies (dinoRing and templeRing are vertex-colour, no texture). fine_dino_skull: the TripoSR showcase worker's existing baseline copy (9.57 MB, textured) reused as instructed. fine_fence and fine_flower: optimised here with the shared tooling; the texture had to be baked to vertex colours because the fragmented per-triangle UV atlas blocked UV-preserving simplification (it stalled at 293k / 499k faces, 16–30 MB).</li>
-      <li><b>Relative scale, no ground truth.</b> DA3 depth/poses are up to an unknown scale; every output is normalised for viewing. No Chamfer / PSNR / accuracy claim.</li>
-      <li><b>Not run:</b> optional extras (templeSparse / dinoSparse 16-frame scenes, ignatius), DA3-BASE, more than 12 views per extended scene, higher resolution, GPU inference, Gaussian-splat export.</li>
+      <li><b>View selection &amp; scene layout.</b> <code>select_views.py</code> picks azimuth-even frames from the read-only <code>camera_models.json</code> of each scene: 12 of 45–66 frames for the dense scenes. <code>templeSparse</code> and <code>dinoSparse</code> have 16 images (in <code>scenes/templeSparse/images</code>, <code>scenes/dinoSparse/images</code>) while their masks, camera models and baselines live in the <code>templeSparseRing</code> / <code>dinoSparseRing</code> folders; all 16 frames were used (dinoSparse cameras from <code>dinoSR_par.txt</code>, templeSparse from COLMAP). <code>ignatius</code> (66 frames, 1920×1080, processed at 504×280) uses 12 azimuth-even frames from <code>output/iter2_coverage/cameras/camera_models.json</code>; its masks are in <code>iter2_coverage/masks</code> (stems match the images; verified by overlay). For dinoRing, fine_fence and fine_flower the camera file comes from calibration/txt sources, not a COLMAP sparse folder (fine_flower has no COLMAP sparse model). DA3 itself received RGB frames only.</li>
+      <li><b>Image/mask alignment.</b> Mask stems equal the image stems and the mask dimensions equal the image dimensions for every new scene (templeSparse 16/16, 640×480; dinoSparse 16/16, 640×480; ignatius 66/66, 1920×1080), and one frame per scene was overlaid on its mask to confirm the foreground sits on the object. Masks are nearest-resized to DA3's processed frame in <code>postprocess.py</code>.</li>
+      <li><b>Baseline provenance differs per scene.</b> bust, ganesha, fine_plant, dinoRing: shared <code>_shared/baseline</code> copies (dinoRing and templeRing are vertex-colour, no texture). fine_dino_skull: the TripoSR showcase worker's existing baseline copy (9.57 MB, textured). fine_fence and fine_flower: optimised here with the shared tooling; the texture had to be baked to vertex colours because the fragmented per-triangle UV atlas blocked UV-preserving simplification (it stalled at 293k / 499k faces, 16–30 MB). templeSparse (23.68 MB source, 312,746 faces) and dinoSparse (42.08 MB source, 568,578 faces): optimised here with <code>build_glb.mjs</code> — UV-preserving quadric simplification to 60,000 faces, WebP 1024 textures (3.41 MB / 3.01 MB). ignatius: <code>output/iter2_coverage/final/object.glb</code> copied unchanged (5.90 MB, 58,120 faces, texture 2048×1206).</li>
+      <li><b>Relative scale, no ground truth.</b> DA3 depth/poses are up to an unknown scale; every output is normalised for viewing. No Chamfer / PSNR / accuracy claim. Web point-cloud GLBs drop points with radius &gt; 2.0 after normalisation (wrong-depth strays) so auto-framing is not stretched; Poisson input and PLY are unchanged.</li>
+      <li><b>Not run:</b> DA3-BASE, more than 12–16 views per scene, higher resolution, GPU inference, Gaussian-splat export. All 12 comparison scenes are covered.</li>
     </ul>
-    <div class="note ok">Reproduce locally: <code>extend_all.py</code> (view selection → <code>run_da3.py</code> → <code>postprocess.py</code>), then <code>build_results.py</code> and <code>build_site.py</code>. Exact commands, per-run logs and caveats are in the project README and <code>results.json</code>.</div>
+    <div class="note ok">Reproduce locally: <code>extend_all.py</code> + <code>extend_sparse.py</code> (view selection → <code>run_da3.py</code> → <code>postprocess.py</code>), then <code>build_results.py</code> and <code>build_site.py</code>. Exact commands, per-run logs and caveats are in the project README and <code>results.json</code>.</div>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
-    Generated from measured run records (2026-12-19T19:22:07Z). Model: Depth Anything 3 — DA3-SMALL (depth-anything/DA3-SMALL @ e08cab65ca0e, Apache-2.0), code ByteDance-Seed/Depth-Anything-3.
+    Generated from measured run records (2026-12-19T20:43:20Z). Model: Depth Anything 3 — DA3-SMALL (depth-anything/DA3-SMALL @ e08cab65ca0e, Apache-2.0), code ByteDance-Seed/Depth-Anything-3.
     Viewer: bundled model-viewer 0.8.2. No input photographs are included on this page. <a href="./index.html">← Main page</a>
   </div>
 </footer>
