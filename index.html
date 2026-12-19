@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Depth Anything 3 (DA3-SMALL) · thesis showcase</title>
+<meta name="description" content="Depth Anything 3 DA3-SMALL run locally on thesis scenes: multi-view depth + camera pose, masked point clouds, post-hoc Poisson meshes, and a side-by-side baseline comparison.">
+<script type="module" src="./model-viewer.min.js"></script>
+<style>
+  :root { --bg:#0d1015; --panel:#161b23; --panel2:#1b222c; --line:#2a3341; --text:#e7ecf3; --muted:#98a5b8; --accent:#7fd1ae; --accent2:#f2c879; --warn:#f0a58a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  code { font:13px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace; background:#10151c; border:1px solid var(--line); padding:1px 5px; border-radius:4px; color:#cfe3d8; }
+  header { padding:44px 22px 26px; background:radial-gradient(1200px 400px at 15% -10%, #1d3a33 0%, transparent 60%), radial-gradient(900px 360px at 95% 0%, #2b2a45 0%, transparent 55%), var(--bg); border-bottom:1px solid var(--line); }
+  .wrap { max-width:1180px; margin:0 auto; }
+  .kicker { color:var(--accent); font-weight:600; letter-spacing:.08em; text-transform:uppercase; font-size:12px; }
+  h1 { margin:8px 0 10px; font-size:clamp(28px,4vw,44px); line-height:1.12; letter-spacing:-.01em; }
+  h1 span { color:var(--muted); font-weight:500; }
+  .lede { max-width:860px; color:#c6d0de; font-size:17px; }
+  .links { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+  .links a { display:inline-flex; align-items:center; gap:6px; padding:8px 13px; border:1px solid var(--line); border-radius:999px; background:var(--panel); color:var(--text); font-weight:600; font-size:14px; }
+  .links a:hover { border-color:var(--accent); text-decoration:none; color:var(--accent); }
+  section { padding:34px 22px; border-bottom:1px solid var(--line); }
+  h2 { margin:0 0 12px; font-size:24px; letter-spacing:-.01em; }
+  h3 { margin:22px 0 8px; font-size:18px; }
+  p { margin:8px 0; color:#c6d0de; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  @media (max-width:900px) { .grid2, .grid3 { grid-template-columns:1fr; } }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+  .viewer-card { margin:0; background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .viewer-head { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 12px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .tag { font-weight:700; font-size:13px; color:#0e1418; background:var(--accent); padding:2px 9px; border-radius:999px; white-space:nowrap; }
+  .tag.base { background:var(--accent2); }
+  .tag.warn { background:var(--warn); }
+  .tag.dim { background:#a9b6c8; }
+  .viewer-sub { color:var(--muted); font-size:12.5px; }
+  model-viewer { display:block; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th, td { text-align:left; vertical-align:top; padding:7px 9px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; white-space:nowrap; }
+  .kv th { width:210px; }
+  .tablewrap { overflow-x:auto; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:14px 0 4px; }
+  @media (max-width:900px) { .stats { grid-template-columns:repeat(2,1fr); } }
+  .stat { background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .stat b { display:block; font-size:21px; letter-spacing:-.01em; }
+  .stat span { color:var(--muted); font-size:12.5px; }
+  ol.steps li { margin:6px 0; color:#c6d0de; }
+  .note { border-left:3px solid var(--warn); background:#1d1714; padding:10px 14px; border-radius:0 8px 8px 0; margin:12px 0; color:#e9d6cb; }
+  .ok { border-left-color:var(--accent); background:#12201b; color:#cfe8dc; }
+  ul.gaps li { margin:7px 0; color:#c6d0de; }
+  footer { padding:24px 22px 40px; color:var(--muted); font-size:13px; }
+  .small { font-size:12.5px; color:var(--muted); }
+  .compare { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px) { .compare { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">Thesis supplementary showcase · photo → isolated 3D object</div>
+    <h1>Depth Anything 3 <span>· DA3-SMALL on thesis scenes</span></h1>
+    <p class="lede"><b>Depth Anything 3 (DA3)</b> is a feed-forward visual-geometry foundation model from ByteDance Seed that takes a set of
+      unposed RGB views and predicts consistent per-view <b>depth maps, confidence, camera intrinsics and camera extrinsics (poses)</b> in one forward pass —
+      no COLMAP / SfM needed. This page shows what its smallest checkpoint (<code>DA3-SMALL</code>, 34.3 M parameters) produces on two scenes of the thesis
+      pipeline, run locally on CPU, next to the pipeline's photogrammetry baseline.</p>
+    <div class="links">
+      <a href="https://github.com/ByteDance-Seed/Depth-Anything-3" target="_blank" rel="noopener">GitHub · ByteDance-Seed/Depth-Anything-3 ↗</a>
+      <a href="https://huggingface.co/depth-anything/DA3-SMALL" target="_blank" rel="noopener">HF · DA3-SMALL (used) ↗</a>
+      <a href="https://huggingface.co/depth-anything/DA3-BASE" target="_blank" rel="noopener">HF · DA3-BASE ↗</a>
+      <a href="https://arxiv.org/abs/2511.10647" target="_blank" rel="noopener">Paper · arXiv:2511.10647 ↗</a>
+      <a href="https://depth-anything-3.github.io" target="_blank" rel="noopener">Project page ↗</a>
+      <a href="https://huggingface.co/spaces/depth-anything/Depth-Anything-3" target="_blank" rel="noopener">HF demo ↗</a>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>What DA3 does (and what was run here)</h2>
+    <div class="grid2">
+      <div class="panel">
+        <h3 style="margin-top:0">Model</h3>
+        <p>DA3 replaces task-specific heads with a single plain transformer (DINOv2 backbone) and a unified <b>depth-ray representation</b>. The any-view
+        series (Small / Base / Large / Giant) supports relative depth, multi-view depth, pose estimation, pose-conditioned depth and, for Giant only,
+          3D Gaussian estimation. Small and Base are Apache-2.0.</p>
+        <p class="small">Source: model card &amp; repository README (links above).</p>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0">Run configuration</h3>
+        <ul style="margin:6px 0 0; padding-left:18px; color:#c6d0de">
+          <li>Checkpoint: <code>depth-anything/DA3-SMALL</code> @ revision <code>e08cab65ca0e</code> (DA3-SMALL (da3-small, 34,299,463 parameters))</li>
+          <li>Code: <code>ByteDance-Seed/Depth-Anything-3</code> main @ <code>3d835ec</code> (shallow clone, 2026-12-19)</li>
+          <li>Device: CPU only — Intel Core i3-10100 (4 cores / 8 threads), 16 GB RAM, torch 2.9.1+cpu (CPU wheel), Python 3.12.10, numpy 1.26.4</li>
+          <li>Inference: <code>DepthAnything3.from_pretrained(...).inference(images, process_res=504, process_res_method="upper_bound_resize", ref_view_strategy="saddle_balanced", export_format="mini_npz-glb")</code> — camera poses predicted by DA3 (no COLMAP poses given)</li>
+          <li>GPU (GTX 1650 SUPER 4 GB) was <b>not</b> used: it was busy with other workers at run time; peak VRAM of the DA3 runs is 0 MB</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>From DA3 outputs to web models</h3>
+    <ol class="steps">
+      <li><b>View selection.</b> <code>select_views.py</code> reads the read-only thesis COLMAP camera model (<code>cameras/camera_models.json</code>) and picks k frames
+        spread evenly in viewing azimuth around the scene. The selection is only used to choose which frames DA3 sees; DA3 itself receives no poses.
+        (A first pilot run used evenly spaced frame <i>indices</i> instead; the frame order of templeRing is not azimuthal, see the selection table below.)</li>
+      <li><b>DA3 multi-view inference + official export.</b> Depth, confidence, extrinsics and intrinsics for the k views; official DA3 exports
+        <code>scene.glb</code> (full-scene point cloud) and <code>mini_npz</code> (depth, conf, extrinsics, intrinsics).</li>
+      <li><b>Object isolation (our post-processing, not DA3).</b> The thesis object masks (255 = object, nearest-resized to the processed frame) select which DA3 points
+        belong to the object; points below the confidence threshold used by the official GLB exporter (percentile 40 rule, value 1.05 here) are dropped.
+        Result: a masked, vertex-coloured object point cloud (full PLY kept locally; the web GLB is a random subsample — 300k points for the 16-view templeRing card, 160k for fine_octopus).</li>
+      <li><b>Fused mesh (our post-processing, not an official DA3 export).</b> open3d Poisson surface reconstruction (depth 9, 5 % density trim,
+        quadric decimation to ≤ 140k triangles) on the masked points; vertices coloured from the nearest input point. This is a fitted surface, labelled "Poisson mesh" everywhere.</li>
+    </ol>
+    <div class="note">Official export options in this DA3 version: <code>glb</code> (point cloud + optional camera wireframes), <code>mini_npz</code>/<code>npz</code>,
+      <code>depth_vis</code>, <code>colmap</code>, and <code>gs_ply</code>/<code>gs_video</code> (3D Gaussians, Giant models only). There is <b>no official mesh exporter</b> for DA3-SMALL,
+      so the only DA3-native 3D output shown is a point cloud; the Poisson mesh is explicitly a post-hoc fit.</div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Result 1 · templeRing — primary benchmark</h2>
+    <p>Temple of the Masks, 640×480, 47 frames in the thesis scene (360° ring around the object). DA3-SMALL saw <b>16 azimuth-even frames</b> at
+       504×378 px each. Drag to orbit; pinch/scroll to zoom.</p>
+    <div class="stats">
+      <div class="stat"><b>16 / 47</b><span>input frames used</span></div>
+      <div class="stat"><b>263.1 s</b><span>inference + export on CPU</span></div>
+      <div class="stat"><b>1,142 MB</b><span>peak process RAM (RSS)</span></div>
+      <div class="stat"><b>719,280</b><span>object points after mask + conf filter</span></div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag">Fused mesh (post-hoc)</span><span class="viewer-sub">Poisson surface fitted to masked DA3 points · vertex-coloured</span></div>
+        <model-viewer src="assets/da3/templeRing_n16az_res504_poisson.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="DA3-SMALL templeRing Poisson mesh" 
+          style="width:100%;height:470px;background:#171b22;"></model-viewer>
+      </figure>
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag">Point cloud · DA3 depth + poses</span><span class="viewer-sub">masked by thesis masks · 300,000 points · vertex colours</span></div>
+        <model-viewer src="assets/da3/templeRing_n16az_res504_points.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="DA3-SMALL templeRing point cloud" 
+          style="width:100%;height:470px;background:#171b22;"></model-viewer>
+      </figure>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <div class="tablewrap"><table class="kv"><tr><th>Scene</th><td>templeRing (47 frames available; thesis benchmark)</td></tr>
+<tr><th>DA3 model</th><td>DA3-SMALL · 34,299,463 params · HF `depth-anything/DA3-SMALL` @ `e08cab65ca0e`</td></tr>
+<tr><th>Input views</th><td>16 frames (azimuth-even selection by `select_views.py`)</td></tr>
+<tr><th>Processing resolution</th><td>504 px long side → 504×378 px per view</td></tr>
+<tr><th>Device</th><td>CPU (Intel Core i3-10100 (4 cores / 8 threads)), torch 2.9.1+cpu; VRAM used 0 MB</td></tr>
+<tr><th>Runtime</th><td>import 68.2 s + model load 9.2 s + inference & export 263.1 s</td></tr>
+<tr><th>Peak RAM (RSS)</th><td>1,141.6 MB (process peak working set)</td></tr>
+<tr><th>Official DA3 GLB</th><td>500,000 points (full scene, no cameras) · 8.00 MB</td></tr>
+<tr><th>Masked object points</th><td>719,280 of 1,216,943 conf-filtered points (conf ≥ 1.05)</td></tr>
+<tr><th>Web point-cloud GLB</th><td>300,000 points (random subsample, seed 42) · 4.80 MB</td></tr>
+<tr><th>Poisson mesh (post-hoc)</th><td>139,999 triangles / 71,540 vertices · 2.83 MB · not watertight</td></tr></table></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>templeRing · side by side with the baseline</h2>
+    <p>Left: the post-hoc Poisson mesh fitted to the DA3-SMALL masked points (16 frames). Right: the thesis pipeline's photogrammetry baseline
+      (COLMAP + dense MVS + object isolation on all 47 frames, textured mesh), web-optimised copy (64,979 faces, 1.95 MB). Both are auto-framed by model-viewer.</p>
+    <div class="compare">
+      
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag">DA3-SMALL (16 views)</span><span class="viewer-sub">post-hoc Poisson mesh from masked depth points</span></div>
+        <model-viewer src="assets/da3/templeRing_n16az_res504_poisson.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="DA3-SMALL templeRing Poisson mesh" 
+          style="width:100%;height:470px;background:#171b22;"></model-viewer>
+      </figure>
+      
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag base">Baseline · photogrammetry</span><span class="viewer-sub">47 frames · COLMAP + MVS · web-optimised copy</span></div>
+        <model-viewer src="assets/baseline/templeRing.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="Baseline templeRing photogrammetry mesh" 
+          style="width:100%;height:470px;background:#e9edf2;"></model-viewer>
+      </figure>
+    </div>
+    <p class="small">The baseline GLB is a web-optimised copy prepared by the shared showcase tooling from <code>final/object_display.glb</code> (source: 819,427 faces, 61.91 MB; web copy: 64,979 faces / 32,551 vertices, vertex-colour (COLOR_0), no texture). Shapes are voxel/quadric-simplified, not ground truth.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Result 2 · fine_octopus — second scene</h2>
+    <p>51 frames (600×600), <b>12 azimuth-even frames</b> processed by DA3-SMALL at 504×504 px.</p>
+    <div class="stats">
+      <div class="stat"><b>12 / 51</b><span>input frames used</span></div>
+      <div class="stat"><b>243.4 s</b><span>inference + export on CPU</span></div>
+      <div class="stat"><b>1,972 MB</b><span>peak process RAM (RSS)</span></div>
+      <div class="stat"><b>217,024</b><span>object points after mask + conf filter</span></div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag">Fused mesh (post-hoc)</span><span class="viewer-sub">Poisson surface fitted to masked DA3 points · vertex-coloured</span></div>
+        <model-viewer src="assets/da3/fine_octopus_n12az_res504_poisson.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="DA3-SMALL fine_octopus Poisson mesh" 
+          style="width:100%;height:440px;background:#171b22;"></model-viewer>
+      </figure>
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag">Point cloud · DA3 depth + poses</span><span class="viewer-sub">masked by thesis masks · 160,000 points · vertex colours</span></div>
+        <model-viewer src="assets/da3/fine_octopus_n12az_res504_points.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="DA3-SMALL fine_octopus point cloud" 
+          style="width:100%;height:440px;background:#171b22;"></model-viewer>
+      </figure>
+    </div>
+    <h3>fine_octopus · side by side with the baseline</h3>
+    <div class="compare">
+      
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag">DA3-SMALL (12 views)</span><span class="viewer-sub">post-hoc Poisson mesh from masked depth points</span></div>
+        <model-viewer src="assets/da3/fine_octopus_n12az_res504_poisson.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="DA3-SMALL fine_octopus Poisson mesh" 
+          style="width:100%;height:440px;background:#171b22;"></model-viewer>
+      </figure>
+      
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag base">Baseline · photogrammetry</span><span class="viewer-sub">51 frames · COLMAP + MVS · web-optimised copy</span></div>
+        <model-viewer src="assets/baseline/fine_octopus.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="Baseline fine_octopus photogrammetry mesh" 
+          style="width:100%;height:440px;background:#e9edf2;"></model-viewer>
+      </figure>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <div class="tablewrap"><table class="kv"><tr><th>Scene</th><td>fine_octopus (51 frames available; thesis benchmark)</td></tr>
+<tr><th>DA3 model</th><td>DA3-SMALL · 34,299,463 params · HF `depth-anything/DA3-SMALL` @ `e08cab65ca0e`</td></tr>
+<tr><th>Input views</th><td>12 frames (azimuth-even selection by `select_views.py`)</td></tr>
+<tr><th>Processing resolution</th><td>504 px long side → 504×504 px per view</td></tr>
+<tr><th>Device</th><td>CPU (Intel Core i3-10100 (4 cores / 8 threads)), torch 2.9.1+cpu; VRAM used 0 MB</td></tr>
+<tr><th>Runtime</th><td>import 61.3 s + model load 11.6 s + inference & export 243.4 s</td></tr>
+<tr><th>Peak RAM (RSS)</th><td>1,972.5 MB (process peak working set)</td></tr>
+<tr><th>Official DA3 GLB</th><td>500,000 points (full scene, no cameras) · 8.00 MB</td></tr>
+<tr><th>Masked object points</th><td>217,024 of 1,828,916 conf-filtered points (conf ≥ 4.29)</td></tr>
+<tr><th>Web point-cloud GLB</th><td>160,000 points (random subsample, seed 42) · 2.56 MB</td></tr>
+<tr><th>Poisson mesh (post-hoc)</th><td>139,999 triangles / 70,187 vertices · 2.80 MB · not watertight</td></tr></table></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Baseline comparison — measured facts</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Scene</th><th>Method</th><th>Output type</th><th>Size (geometry)</th><th>Web GLB</th><th>Input frames</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>templeRing</td><td><b>DA3-SMALL</b> · masked point cloud</td><td>point cloud (GLB POINTS)</td><td>points: 300,000</td><td>4.80 MB</td><td>16 of 47 frames</td><td>719,280 object points kept after mask + conf ≥ 1.05; full cloud 1,216,943 pts</td></tr><tr><td>templeRing</td><td><b>DA3-SMALL</b> · Poisson mesh</td><td>fused mesh (post-hoc, vertex colour)</td><td>triangles: 139,999</td><td>2.83 MB</td><td>16 of 47 frames</td><td>open3d Poisson depth 9 on the masked DA3 points; holes/floaters visible; watertight: false</td></tr><tr><td>templeRing</td><td>Baseline · obj3d photogrammetry pipeline</td><td>textured/vertex-colour mesh</td><td>triangles: 64,979</td><td>1.95 MB</td><td>all 47 frames (COLMAP + MVS)</td><td>web-optimised copy from the pipeline's <code>final/object_display.glb</code> (source: 819,427 faces, 61.91 MB); vertex-colour (COLOR_0), no texture</td></tr><tr><td>fine_octopus</td><td><b>DA3-SMALL</b> · masked point cloud</td><td>point cloud (GLB POINTS)</td><td>points: 160,000</td><td>2.56 MB</td><td>12 of 51 frames</td><td>217,024 object points kept after mask + conf ≥ 4.29; full cloud 1,828,916 pts</td></tr><tr><td>fine_octopus</td><td><b>DA3-SMALL</b> · Poisson mesh</td><td>fused mesh (post-hoc, vertex colour)</td><td>triangles: 139,999</td><td>2.80 MB</td><td>12 of 51 frames</td><td>open3d Poisson depth 9 on the masked DA3 points; watertight: false</td></tr><tr><td>fine_octopus</td><td>Baseline · obj3d photogrammetry pipeline</td><td>textured mesh</td><td>triangles: 60,000</td><td>2.93 MB</td><td>all 51 frames (COLMAP + MVS)</td><td>web-optimised copy from <code>final/object_display.glb</code> (source: 167,336 faces, 12.69 MB); texture:(1024, 351) RGB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">DA3 numbers are from this run's <code>results.json</code>; baseline sizes are from the shared <code>baseline.json</code> (web-optimised copies of the pipeline's <code>final/object_display.glb</code>).
+      These are proxies (counts, sizes, visual comparison) — no ground-truth geometry exists for these scenes, so no accuracy, Chamfer or PSNR number is claimed. The two methods do not see the same input budget:
+      the baseline uses all frames with SfM/MVS; DA3-SMALL uses 12–16 frames and a 504 px processing resolution.</p>
+
+    <h2 style="margin-top:30px">View selection &amp; runtime (templeRing)</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Run</th><th>Views</th><th>Conf threshold</th><th>Object points</th><th>Full-scene points</th><th>Inference + export</th><th>Peak RSS</th></tr></thead>
+        <tbody>
+          <tr><td>templeRing · 12 views (index-even pilot)</td><td>12</td><td>1.05</td><td>508,682</td><td>822,349</td><td>89.6 s</td><td>not measured*</td></tr><tr><td>templeRing · 12 views (azimuth-even)</td><td>12</td><td>1.05</td><td>540,603</td><td>920,448</td><td>207.2 s</td><td>1,642.5 MB</td></tr><tr><td>templeRing · 16 views (azimuth-even)</td><td>16</td><td>1.05</td><td>719,280</td><td>1,216,943</td><td>263.1 s</td><td>1,141.6 MB</td></tr><tr><td>templeRing · 16 views (azimuth-even) · pose-conditioned with thesis COLMAP poses</td><td>16</td><td>1.69</td><td>729,194</td><td>1,828,916</td><td>237.3 s</td><td>1,658.4 MB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">Frame order in <code>templeRing/images</code> is not azimuthal (e.g. templeR0001 and templeR0030 are 0.0° apart in the thesis COLMAP ring), so the index-even pilot is an uneven angular subset.
+      The azimuth-even runs use <code>select_views.py</code>. All runs: DA3-SMALL, <code>process_res=504</code>, CPU, Intel Core i3-10100 (4 cores / 8 threads). Times include model pre-processing, forward pass and official export; import of the Python package (~68 s) and model load (~9.2 s) are reported separately in results.json.
+      The machine was shared with other workers while these runs executed (the 12-view azimuth-even and fine_octopus runs ran concurrently, the 16-view runs mostly alone), so wall-clock times are contended and not a clean single-job benchmark. *The pilot's peak RAM was not captured because its Win32 memory query returned 0; the psutil-based measurement was added afterwards. The pose-conditioned run used the thesis COLMAP poses + intrinsics for the same 16 frames.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Known gaps / notes</h2>
+    <ul class="gaps">
+      <li><b>Partial, noisy reconstruction.</b> On templeRing, DA3-SMALL with 16 views reconstructs the front of the temple but leaves the side walls and the back sparse:
+        the point cloud is thin and speckled, and the Poisson mesh is lumpy with holes and floaters. The 16-view azimuth-even run is the best DA3 result here; it is visibly far from the baseline's complete textured surface.</li>
+      <li><b>No official mesh.</b> DA3-SMALL's official GLB is a full-scene point cloud (here 500,000 points incl. background cloth/wall, no camera wireframes). No official PLY or mesh export exists for this checkpoint in the version used; Gaussian-splat exports need DA3-GIANT.</li>
+      <li><b>Post-processing is ours.</b> Mask-based object isolation and Poisson meshing are not part of DA3. The Poisson mesh is vertex-coloured from the nearest input point (no texture), decimated to 140k triangles, and not watertight.</li>
+      <li><b>Resolution.</b> DA3 processed every frame at 504 px on the long side (504×378 for templeRing, 504×504 for fine_octopus); higher resolutions were not tested (CPU time budget).</li>
+      <li><b>Relative scale.</b> Depth and poses are predicted up to an unknown scale; outputs were normalised for viewing. No metric scale claim.</li>
+      <li><b>View selection uses thesis COLMAP cameras only to pick frames</b> (azimuth-even); in the pose-free runs DA3 received RGB frames only, no poses, no intrinsics.</li>
+      <li><b>Pose-conditioned extra run.</b> The same 16 frames were also run with the thesis COLMAP extrinsics/intrinsics passed to DA3 as conditioning (<code>run_da3.py --colmap-cameras</code>): depth was rescaled by DA3 to the COLMAP poses and 729,194 object points survived the mask + conf ≥ 1.69 filter (pose-free: 719,280 points at conf ≥ 1.05). Its point cloud was not meshed and is not shown as a viewer card; numbers are in the table above and in results.json. This mode is not pose estimation by DA3 — it uses the baseline's own SfM poses.</li>
+      <li><b>Not run:</b> DA3-BASE (542 MB), <code>use_ray_pose=True</code>, larger view counts (e.g. all 47/51 frames), higher processing resolution, GPU inference, Gaussian-splat export (needs DA3-GIANT). All runs used DA3-SMALL at 504 px on CPU with 12–16 views.</li>
+      <li><b>No ground truth.</b> Proxy/visual comparison only; no geometric-accuracy claim is made. Input photos are not published on this page — every 3D asset shown is a reconstructed output.</li>
+      <li><b>Software quirks.</b> The repo pins nothing; with <code>torch 2.16.0+cpu</code> the import failed (<code>torch.jit.script</code> missing), so the venv uses <code>torch 2.9.1+cpu</code> / <code>torchvision 0.24.1+cpu</code> (matching the thesis venv's torch version), <code>numpy 1.26.4</code>, <code>pycolmap 4.2.1</code>, <code>open3d 0.20.0</code>. The first pilot run recorded <code>peak_rss_mb: 0.0</code> due to a failed Win32 memory query; the fixed script (psutil <code>peak_wset</code>) is used for all later runs, and the pilot's RSS is shown as not measured.</li>
+    </ul>
+    <div class="note ok">Reproduce locally: <code>run_da3.py</code> → <code>postprocess.py</code> → <code>build_results.py</code> → <code>build_site.py</code>; exact commands, model revision, run logs and caveats are in the project README and <code>results.json</code>.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Generated from measured run records (2026-12-19T16:36:12Z). Model: Depth Anything 3 — DA3-SMALL (depth-anything/DA3-SMALL @ e08cab65ca0e, Apache-2.0), code ByteDance-Seed/Depth-Anything-3.
+    Viewer: bundled model-viewer 0.8.2. Baseline copies from the shared showcase assets (obj3d photogrammetry pipeline). No input photographs are included on this page.
+  </div>
+</footer>
+</body>
+</html>
