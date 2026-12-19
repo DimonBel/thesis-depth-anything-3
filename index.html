@@ -287,7 +287,7 @@
     </div>
     <p class="small">Times are wall-clock on this shared 4c/8t CPU (two inference jobs at a time with <code>torch.set_num_threads(3)</code> for the extended scenes; other workers active), not a clean benchmark.
       DA3 web GLBs: masked point cloud (200k points for extended scenes, 160k for fine_octopus, 300k for the 16-view templeRing card) and the post-hoc Poisson mesh (≤140k triangles).
-      Baseline GLBs: shared <code>_shared/baseline</code> copies where available, the TripoSR showcase's copy for fine_dino_skull, and copies optimised here for fine_fence / fine_flower (vertex-colour baked; see the All scenes page).</p>
+      Baseline GLBs: shared <code>_shared/baseline</code> copies where available, the TripoSR showcase's copy for fine_dino_skull, copies optimised here for fine_fence / fine_flower (vertex-colour baked) and templeSparse / dinoSparse (UV-preserving, 60k faces), and the unchanged <code>iter2_coverage/final/object.glb</code> for ignatius (5.90 MB) — see the All scenes page.</p>
     <p><a class="btnlink" href="scenes.html">Open the per-scene comparison cards for the 10 additional scenes →</a></p>
   </div>
 </section>
