@@ -93,6 +93,7 @@
       cards on the <a href="scenes.html">All scenes page</a>.</p>
     <div class="links">
       <a href="scenes.html">All 12 scenes · per-scene comparison →</a>
+      <a href="colab.html">Colab T4 upgrade · DA3-LARGE-1.1 on templeRing →</a>
       <a href="https://github.com/ByteDance-Seed/Depth-Anything-3" target="_blank" rel="noopener">GitHub · ByteDance-Seed/Depth-Anything-3 ↗</a>
       <a href="https://huggingface.co/depth-anything/DA3-SMALL" target="_blank" rel="noopener">HF · DA3-SMALL (used) ↗</a>
       <a href="https://huggingface.co/depth-anything/DA3-BASE" target="_blank" rel="noopener">HF · DA3-BASE ↗</a>
@@ -209,6 +210,26 @@
       </figure>
     </div>
     <p class="small">The baseline GLB is a web-optimised copy prepared by the shared showcase tooling from <code>final/object_display.glb</code> (source: 819,427 faces, 61.91 MB; web copy: 64,979 faces / 32,551 vertices, vertex-colour (COLOR_0), no texture). How the copy was built (per the shared tooling README): source normals dropped, vertices welded, meshoptimizer quadric simplification, recomputed smooth normals, and for templeRing the source texture baked to vertex colours before simplifying — no voxel step. A simplified proxy, not ground truth.</p>
+  </div>
+</section>
+
+
+<section id="colab-upgrade">
+  <div class="wrap">
+    <h2>Colab T4 upgrade · DA3-LARGE-1.1 on templeRing</h2>
+    <p>The local runs all use the smallest checkpoint on CPU. As an upgrade test, <b>DA3-LARGE-1.1</b> (<code>depth-anything/DA3-LARGE-1.1</code> @ <code>0e109ae307c5</code>,
+      410,941,767 parameters, 1.64 GB weights, CC BY-NC 4.0 (LARGE family — non-commercial / research use)) was run on a <b>Colab Tesla T4 (16 GB)</b> on templeRing:
+      8 views at 504 px and 12 views at 420 px. Camera poses are DA3's own predictions (no COLMAP poses or intrinsics), and the same mask / confidence / open3d Poisson
+      post-processing was applied. Inference took 11.3 s and 13.9 s on the T4 (Colab-measured), against 263 s for the local CPU DA3-SMALL 16-view run.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Run</th><th>Device</th><th>Views</th><th>Processed px</th><th>Inference + export</th><th>Peak memory</th><th>Object pts / full pts (conf ≥)</th><th>Web point GLB</th><th>Poisson GLB</th></tr></thead>
+        <tbody><tr><td><b>DA3-LARGE-1.1 · 8 views @ 504 px</b></td><td>Colab Tesla T4, 16 GB</td><td>8</td><td>504×378</td><td>11.33 s <span class='small'>(Colab-measured)</span></td><td>11,098 MB alloc / 11,170 reserved</td><td>356,338 / 775,369 (≥ 1.05)</td><td>250,000 pts · 4.00 MB</td><td>140,000 tris · 2.82 MB</td></tr><tr><td><b>DA3-LARGE-1.1 · 12 views @ 420 px</b></td><td>Colab Tesla T4, 16 GB</td><td>12</td><td>420×322</td><td>13.86 s <span class='small'>(Colab-measured)</span></td><td>12,272 MB alloc / 12,490 reserved</td><td>380,804 / 768,504 (≥ 1.05)</td><td>250,000 pts · 4.00 MB</td><td>140,000 tris · 2.82 MB</td></tr><tr><td>DA3-SMALL · 16 views @ 504 px <span class='small'>(local reference)</span></td><td>local CPU i3-10100</td><td>16</td><td>504×378</td><td>263.1 s inference+export</td><td>1,142 MB RAM · 0 MB VRAM</td><td>719,280 / 1,216,943 (≥ 1.05)</td><td>300,000 pts · 4.80 MB</td><td>139,999 tris · 2.83 MB</td></tr></tbody>
+      </table>
+    </div>
+    <p class="small">LARGE numbers: inference time and peak VRAM are Colab-measured facts from the Colab run record (<code>run_info.json</code> and <code>prediction.npz</code>, ~11 MB per run, were not copied to this machine); point counts, Poisson timings and GLBs come from the local
+      <code>colab/&lt;run&gt;/postprocess_info.json</code> and the same <code>postprocess.py</code>. Host RAM for the Colab runs was not recorded locally. The raw archive, PLYs and helper files in <code>colab/</code> are not published. Licence: LARGE family is CC BY-NC 4.0 (research use only); DA3-SMALL is Apache-2.0.</p>
+    <p><a class="btnlink" href="colab.html">Open the Colab T4 / DA3-LARGE-1.1 page (viewers, stats, notes) →</a></p>
   </div>
 </section>
 
@@ -346,7 +367,7 @@
 
 <footer>
   <div class="wrap">
-    Generated from measured run records (2026-12-19T20:43:20Z). Model: Depth Anything 3 — DA3-SMALL (depth-anything/DA3-SMALL @ e08cab65ca0e, Apache-2.0), code ByteDance-Seed/Depth-Anything-3.
+    Generated from measured run records (2026-12-20T10:55:35Z). Model: Depth Anything 3 — DA3-SMALL (depth-anything/DA3-SMALL @ e08cab65ca0e, Apache-2.0), code ByteDance-Seed/Depth-Anything-3.
     Viewer: bundled model-viewer 0.8.2. Baseline copies from the shared showcase assets (obj3d photogrammetry pipeline). No input photographs are included on this page.
   </div>
 </footer>

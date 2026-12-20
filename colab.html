@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colab T4 upgrade · DA3-LARGE-1.1 on templeRing</title>
+<meta name="description" content="Upgrade test: Depth Anything 3 DA3-LARGE-1.1 run on a Colab Tesla T4 (16 GB) on the templeRing scene, 8 views @504 and 12 views @420, compared with local CPU DA3-SMALL and the photogrammetry baseline.">
+<script type="module" src="./model-viewer.min.js"></script>
+<style>
+  :root { --bg:#0d1015; --panel:#161b23; --panel2:#1b222c; --line:#2a3341; --text:#e7ecf3; --muted:#98a5b8; --accent:#7fd1ae; --accent2:#f2c879; --warn:#f0a58a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  code { font:13px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace; background:#10151c; border:1px solid var(--line); padding:1px 5px; border-radius:4px; color:#cfe3d8; overflow-wrap:anywhere; word-break:break-word; }
+  header { padding:44px 22px 26px; background:radial-gradient(1200px 400px at 15% -10%, #1d3a33 0%, transparent 60%), radial-gradient(900px 360px at 95% 0%, #2b2a45 0%, transparent 55%), var(--bg); border-bottom:1px solid var(--line); }
+  .wrap { max-width:1180px; margin:0 auto; }
+  .kicker { color:var(--accent); font-weight:600; letter-spacing:.08em; text-transform:uppercase; font-size:12px; }
+  h1 { margin:8px 0 10px; font-size:clamp(28px,4vw,44px); line-height:1.12; letter-spacing:-.01em; }
+  h1 span { color:var(--muted); font-weight:500; }
+  .lede { max-width:860px; color:#c6d0de; font-size:17px; }
+  .links { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+  .links a { display:inline-flex; align-items:center; gap:6px; padding:8px 13px; border:1px solid var(--line); border-radius:999px; background:var(--panel); color:var(--text); font-weight:600; font-size:14px; }
+  .links a:hover { border-color:var(--accent); text-decoration:none; color:var(--accent); }
+  section { padding:34px 22px; border-bottom:1px solid var(--line); }
+  h2 { margin:0 0 12px; font-size:24px; letter-spacing:-.01em; }
+  h3 { margin:22px 0 8px; font-size:18px; }
+  p { margin:8px 0; color:#c6d0de; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  @media (max-width:900px) { .grid2, .grid3 { grid-template-columns:1fr; } }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+  .viewer-card { margin:0; background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .viewer-head { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 12px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .tag { font-weight:700; font-size:13px; color:#0e1418; background:var(--accent); padding:2px 9px; border-radius:999px; white-space:nowrap; }
+  .tag.base { background:var(--accent2); }
+  .tag.warn { background:var(--warn); }
+  .tag.dim { background:#a9b6c8; }
+  .viewer-sub { color:var(--muted); font-size:12.5px; }
+  model-viewer { display:block; }
+  /* overflow safety: grid/flex children must be allowed to shrink below their min-content width */
+  .wrap, .panel, .viewer-card, .stats, .compare, .grid2 > *, .grid3 > *, .stat, .tablewrap, ol.steps li, ul.gaps li { min-width:0; }
+  ol.steps li, ul.gaps li, p, li, td, .lede { overflow-wrap:anywhere; }
+  model-viewer { max-width:100%; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th, td { text-align:left; vertical-align:top; padding:7px 9px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; white-space:nowrap; }
+  .kv th { width:210px; }
+  .tablewrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .tablewrap table:not(.kv) td { overflow-wrap:normal; }
+  @media (max-width:900px) { .tablewrap table:not(.kv) { min-width:860px; } }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:14px 0 4px; }
+  @media (max-width:900px) { .stats { grid-template-columns:repeat(2,1fr); } }
+  .stat { background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .stat b { display:block; font-size:21px; letter-spacing:-.01em; }
+  .stat span { color:var(--muted); font-size:12.5px; }
+  ol.steps li { margin:6px 0; color:#c6d0de; }
+  .note { border-left:3px solid var(--warn); background:#1d1714; padding:10px 14px; border-radius:0 8px 8px 0; margin:12px 0; color:#e9d6cb; }
+  .ok { border-left-color:var(--accent); background:#12201b; color:#cfe8dc; }
+  ul.gaps li { margin:7px 0; color:#c6d0de; }
+  footer { padding:24px 22px 40px; color:var(--muted); font-size:13px; }
+  .small { font-size:12.5px; color:var(--muted); }
+  .compare { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px) { .compare { grid-template-columns:1fr; } }
+  .viewer-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  @media (max-width:900px) { .viewer-grid { grid-template-columns:1fr; } }
+  .btnlink { display:inline-block; padding:9px 15px; border:1px solid var(--accent); border-radius:999px; font-weight:600; margin-top:6px; }
+  .btnlink:hover { background:#12201b; text-decoration:none; }
+  .scene-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:6px 16px; margin-bottom:4px; }
+  .scene-head h2 { margin:0; }
+  .scene-meta { color:var(--muted); font-size:13px; }
+  .scene-index { display:flex; flex-wrap:wrap; gap:8px 12px; font-weight:600; }
+  .scene-index a { padding:3px 11px; border:1px solid var(--line); border-radius:999px; background:var(--panel); }
+  section:target { background:#101820; }
+  @media (max-width:640px) {
+    header { padding:30px 14px 20px; }
+    section { padding:26px 14px; }
+    footer { padding:20px 14px 34px; }
+    .kv th { width:auto; white-space:normal; }
+    th, td { padding:6px 7px; }
+    .stat b { font-size:19px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">Thesis supplementary showcase · Colab T4 upgrade</div>
+    <h1>DA3-LARGE-1.1 on a Colab T4 <span>· templeRing upgrade</span></h1>
+    <p class="lede">The rest of this site runs the smallest checkpoint, <b>DA3-SMALL</b>, on a local CPU. As an upgrade test, <b>DA3-LARGE-1.1</b>
+      (<code>depth-anything/DA3-LARGE-1.1</code> @ <code>0e109ae307c5</code>; 410,941,767 parameters, 1.64 GB weights,
+      <b>CC BY-NC 4.0 (LARGE family — non-commercial / research use)</b> — research use) was run on a <b>Colab Tesla T4 (16 GB VRAM)</b> on <code>templeRing</code> in two configurations: 8 views at 504 px and
+      12 views at 420 px. Camera poses are <b>DA3's own predictions</b> (no COLMAP poses or intrinsics supplied); object masking, confidence filtering and the open3d Poisson
+      fit use the same <code>postprocess.py</code> as every other scene. Proxy / visual comparison only — no ground-truth geometry exists for this scene, so no accuracy number is claimed.</p>
+    <div class="links">
+      <a href="./index.html">← Main page (templeRing, fine_octopus, method)</a>
+      <a href="scenes.html">All 12 scenes →</a>
+      <a href="https://huggingface.co/depth-anything/DA3-LARGE-1.1" target="_blank" rel="noopener">HF · DA3-LARGE-1.1 ↗</a>
+      <a href="https://github.com/ByteDance-Seed/Depth-Anything-3" target="_blank" rel="noopener">GitHub · Depth-Anything-3 ↗</a>
+      <a href="https://arxiv.org/abs/2511.10647" target="_blank" rel="noopener">Paper · arXiv:2511.10647 ↗</a>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>Stats — Colab T4 LARGE runs vs local CPU SMALL</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Run</th><th>Device</th><th>Views</th><th>Processed px</th><th>Inference + export</th><th>Peak memory</th><th>Object pts / full pts (conf ≥)</th><th>Web point GLB</th><th>Poisson GLB</th><th>Poisson time</th></tr></thead>
+        <tbody>
+          <tr><td><b>DA3-LARGE-1.1 · 8 views @ 504</b></td><td>Colab Tesla T4, 16 GB</td><td>8</td><td>504×378</td><td>11.33 s (Colab)</td><td>11,098 MB VRAM alloc / 11,170 reserved</td><td>356,338 / 775,369 (≥ 1.05)</td><td>250,000 pts · 4.00 MB</td><td>140,000 tris · 2.82 MB</td><td>151.8 s (post total 158.8 s)</td></tr>
+          <tr><td><b>DA3-LARGE-1.1 · 12 views @ 420</b></td><td>Colab Tesla T4, 16 GB</td><td>12</td><td>420×322</td><td>13.86 s (Colab)</td><td>12,272 MB VRAM alloc / 12,490 reserved</td><td>380,804 / 768,504 (≥ 1.05)</td><td>250,000 pts · 4.00 MB</td><td>140,000 tris · 2.82 MB</td><td>215.2 s (post total 219.6 s)</td></tr>
+          <tr><td>DA3-SMALL · 16 views @ 504 <span class="small">(local reference)</span></td><td>Local CPU i3-10100</td><td>16</td><td>504×378</td><td>263.1 s (CPU)</td><td>1,142 MB RAM · 0 MB VRAM</td><td>719,280 / 1,216,943 (≥ 1.05)</td><td>300,000 pts · 4.80 MB</td><td>139,999 tris · 2.83 MB</td><td>293.4 s</td></tr>
+          <tr><td>Baseline · obj3d photogrammetry pipeline</td><td>all 47 frames, COLMAP + MVS</td><td>47</td><td>640×480</td><td>–</td><td>–</td><td>–</td><td>–</td><td>64,979 tris · 1.95 MB · vertex-colour (no texture)</td><td>–</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">LARGE rows: inference/export time and peak VRAM are Colab-measured (run record on Colab; <code>run_info.json</code> and <code>prediction.npz</code> ≈ 11 MB per run were not copied to this machine).
+      Object-point counts, Poisson timings and web GLBs come from the local <code>colab/&lt;run&gt;/postprocess_info.json</code>, produced with the same <code>postprocess.py</code> (Poisson runs were executed locally after the Colab inference; host RAM of the Colab VM was not recorded).
+      DA3-SMALL row: measured locally (see the main page). The timings are <b>not</b> a like-for-like speed comparison: different model size (0.08 B vs 0.35 B parameters), processing resolution (504 vs 420–504 px), view count (8/12/16) and hardware (T4 GPU vs i3 CPU).</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Reference: pipeline baseline and local DA3-SMALL (templeRing)</h2>
+    <p>Local DA3-SMALL, 16 views @ 504 px (CPU, 263.1 s): the point cloud and Poisson mesh cover the temple front as a thin, lumpy, perforated sheet; the side walls and back are missing and the surface is noisy/speckled. It is the least complete of the three DA3 results shown here.</p>
+    <div class="viewer-grid" style="margin-top:14px">
+      
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag base">Baseline · photogrammetry</span><span class="viewer-sub">64,979 tris · 1.95 MB · vertex-colour, no texture</span></div>
+        <model-viewer src="assets/baseline/templeRing.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="Baseline templeRing photogrammetry mesh" 
+          style="width:100%;height:420px;background:#e9edf2;"></model-viewer>
+      </figure>
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag">DA3-SMALL · 16 views @ 504 · Poisson</span><span class="viewer-sub">local CPU · 263.1 s inference+export · post-hoc Poisson</span></div>
+        <model-viewer src="assets/da3/templeRing_n16az_res504_poisson.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="DA3-SMALL templeRing Poisson mesh" 
+          style="width:100%;height:420px;background:#171b22;"></model-viewer>
+      </figure>
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag">DA3-SMALL · 16 views @ 504 · points</span><span class="viewer-sub">300,000 pts · masked, vertex colours</span></div>
+        <model-viewer src="assets/da3/templeRing_n16az_res504_points.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="DA3-SMALL templeRing point cloud" 
+          style="width:100%;height:420px;background:#171b22;"></model-viewer>
+      </figure>
+    </div>
+  </div>
+</section>
+
+
+<section id="large-n8">
+  <div class="wrap">
+    <div class="scene-head"><h2>DA3-LARGE-1.1 · 8 views @ 504 px (Colab T4)</h2><span class="scene-meta">Colab T4 16 GB · 8 views · 504×378 px · inference 11.33 s (Colab-measured) · peak VRAM 11,098 MB</span></div>
+    <p>DA3-LARGE-1.1, 8 views @ 504 px on the T4 (11.33 s): the facade with its bars and doorway openings reads clearly and is denser and far less speckled than the local DA3-SMALL cloud, but the reconstruction splits into two disconnected pieces — a detached upper bar/arch segment floating above the main facade block — with ragged edges and floaters; the Poisson mesh repeats the same split.</p>
+    <div class="stats">
+      <div class="stat"><b>8 / 47</b><span>input frames used (Colab)</span></div>
+      <div class="stat"><b>11.33 s</b><span>inference + export on Colab T4</span></div>
+      <div class="stat"><b>11,098 MB</b><span>peak VRAM allocated (11.2–12.5 GB reserved)</span></div>
+      <div class="stat"><b>356,338</b><span>object points after mask + conf filter</span></div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag">Point cloud · DA3-LARGE-1.1</span><span class="viewer-sub">250,000 pts · 4.00 MB · masked, vertex colours</span></div>
+        <model-viewer src="assets/da3/colab_templeRing_n8_res504_large_points.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="DA3-LARGE-1.1 templeRing 8 views point cloud" 
+          style="width:100%;height:460px;background:#171b22;"></model-viewer>
+      </figure>
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag">Fused mesh (post-hoc)</span><span class="viewer-sub">140,000 tris · 2.82 MB · vertex-coloured</span></div>
+        <model-viewer src="assets/da3/colab_templeRing_n8_res504_large_poisson.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="DA3-LARGE-1.1 templeRing 8 views Poisson mesh" 
+          style="width:100%;height:460px;background:#171b22;"></model-viewer>
+      </figure>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <div class="tablewrap"><table class="kv"><tr><th>Scene</th><td>templeRing (Temple of the Masks, 640×480, 47 frames in the thesis scene)</td></tr>
+<tr><th>Model</th><td><code>depth-anything/DA3-LARGE-1.1</code> @ <code>0e109ae307c5982f319a67cf6f9f99ccdc0ec97c</code> — 410,941,767 parameters, 1.64 GB weights</td></tr>
+<tr><th>Licence</th><td>CC BY-NC 4.0 (LARGE family — non-commercial / research use) — research use only (DA3-SMALL on the rest of this site is Apache-2.0)</td></tr>
+<tr><th>Hardware</th><td>Colab Tesla T4, 16 GB VRAM — inference time and peak VRAM are <b>Colab-measured</b> (from the Colab run record; <code>run_info.json</code> was not copied to this machine)</td></tr>
+<tr><th>Input views</th><td>8 frames of 47; exact selected frame indices were not copied to this machine (the local postprocess record only stores the processed outputs)</td></tr>
+<tr><th>Camera poses</th><td>DA3's own predicted camera poses (no COLMAP poses or intrinsics given)</td></tr>
+<tr><th>Processing resolution</th><td>504 px long side → 504×378 px per view</td></tr>
+<tr><th>Inference + export</th><td>11.33 s on the Colab T4 (Colab-measured)</td></tr>
+<tr><th>Peak VRAM</th><td>11,098 MB allocated / 11,170 MB reserved (Colab-measured, torch.cuda max memory)</td></tr>
+<tr><th>Peak RAM (host)</th><td>not recorded in the local files (Colab host RAM not copied)</td></tr>
+<tr><th>Official DA3 exports (Colab)</th><td>prediction.npz ≈ 11 MB per run (not copied to this machine) + full-scene GLB export; neither is published here</td></tr>
+<tr><th>Masked object points</th><td>356,338 of 775,369 conf-filtered points (conf ≥ 1.05); web trim radius &gt; 2.0 kept 356,338 of 356,338</td></tr>
+<tr><th>Web point-cloud GLB</th><td>250,000 points (random subsample, seed 42, 250k cap) · 4.00 MB · vertex colours</td></tr>
+<tr><th>Poisson mesh (post-hoc)</th><td>140,000 triangles / 71,293 vertices · 2.82 MB · not watertight · open3d Poisson depth 9 (from 639,365 raw triangles), 151.8 s Poisson, 158.8 s whole postprocess</td></tr></table></div>
+    </div>
+  </div>
+</section>
+
+<section id="large-n12">
+  <div class="wrap">
+    <div class="scene-head"><h2>DA3-LARGE-1.1 · 12 views @ 420 px (Colab T4)</h2><span class="scene-meta">Colab T4 16 GB · 12 views · 420×322 px · inference 13.86 s (Colab-measured) · peak VRAM 12,272 MB</span></div>
+    <p>DA3-LARGE-1.1, 12 views @ 420 px on the T4 (13.86 s): the most complete DA3 result on this page — the facade, doorway openings and a side wall mass read clearly in one connected main body. A detached upper sheet floats above-left and a flap sticks out on the right; the Poisson mesh is lumpy with holes and floaters, and the 420 px processing softens detail. Still far from the photogrammetry baseline's shape and texture fidelity.</p>
+    <div class="stats">
+      <div class="stat"><b>12 / 47</b><span>input frames used (Colab)</span></div>
+      <div class="stat"><b>13.86 s</b><span>inference + export on Colab T4</span></div>
+      <div class="stat"><b>12,272 MB</b><span>peak VRAM allocated (11.2–12.5 GB reserved)</span></div>
+      <div class="stat"><b>380,804</b><span>object points after mask + conf filter</span></div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag">Point cloud · DA3-LARGE-1.1</span><span class="viewer-sub">250,000 pts · 4.00 MB · masked, vertex colours</span></div>
+        <model-viewer src="assets/da3/colab_templeRing_n12_res420_large_points.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="DA3-LARGE-1.1 templeRing 12 views point cloud" 
+          style="width:100%;height:460px;background:#171b22;"></model-viewer>
+      </figure>
+      <figure class="viewer-card">
+        <div class="viewer-head"><span class="tag">Fused mesh (post-hoc)</span><span class="viewer-sub">140,000 tris · 2.82 MB · vertex-coloured</span></div>
+        <model-viewer src="assets/da3/colab_templeRing_n12_res420_large_poisson.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+          shadow-intensity="0" exposure="1" alt="DA3-LARGE-1.1 templeRing 12 views Poisson mesh" 
+          style="width:100%;height:460px;background:#171b22;"></model-viewer>
+      </figure>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <div class="tablewrap"><table class="kv"><tr><th>Scene</th><td>templeRing (Temple of the Masks, 640×480, 47 frames in the thesis scene)</td></tr>
+<tr><th>Model</th><td><code>depth-anything/DA3-LARGE-1.1</code> @ <code>0e109ae307c5982f319a67cf6f9f99ccdc0ec97c</code> — 410,941,767 parameters, 1.64 GB weights</td></tr>
+<tr><th>Licence</th><td>CC BY-NC 4.0 (LARGE family — non-commercial / research use) — research use only (DA3-SMALL on the rest of this site is Apache-2.0)</td></tr>
+<tr><th>Hardware</th><td>Colab Tesla T4, 16 GB VRAM — inference time and peak VRAM are <b>Colab-measured</b> (from the Colab run record; <code>run_info.json</code> was not copied to this machine)</td></tr>
+<tr><th>Input views</th><td>12 frames of 47; exact selected frame indices were not copied to this machine (the local postprocess record only stores the processed outputs)</td></tr>
+<tr><th>Camera poses</th><td>DA3's own predicted camera poses (no COLMAP poses or intrinsics given)</td></tr>
+<tr><th>Processing resolution</th><td>420 px long side → 420×322 px per view</td></tr>
+<tr><th>Inference + export</th><td>13.86 s on the Colab T4 (Colab-measured)</td></tr>
+<tr><th>Peak VRAM</th><td>12,272 MB allocated / 12,490 MB reserved (Colab-measured, torch.cuda max memory)</td></tr>
+<tr><th>Peak RAM (host)</th><td>not recorded in the local files (Colab host RAM not copied)</td></tr>
+<tr><th>Official DA3 exports (Colab)</th><td>prediction.npz ≈ 11 MB per run (not copied to this machine) + full-scene GLB export; neither is published here</td></tr>
+<tr><th>Masked object points</th><td>380,804 of 768,504 conf-filtered points (conf ≥ 1.05); web trim radius &gt; 2.0 kept 380,804 of 380,804</td></tr>
+<tr><th>Web point-cloud GLB</th><td>250,000 points (random subsample, seed 42, 250k cap) · 4.00 MB · vertex colours</td></tr>
+<tr><th>Poisson mesh (post-hoc)</th><td>140,000 triangles / 71,289 vertices · 2.82 MB · not watertight · open3d Poisson depth 9 (from 1,491,567 raw triangles), 215.2 s Poisson, 219.6 s whole postprocess</td></tr></table></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Visual read — LARGE vs SMALL vs baseline</h2>
+    <p>Both LARGE runs are a visible step up from CPU DA3-SMALL 16 views on this scene: more of the facade (bars, doorway openings, some side mass) is covered and the clouds are much less speckled, with the 12-view @ 420 run the most complete. They remain partial, lumpy, vertex-coloured proxy reconstructions — not accurate digital twins of the baseline's complete textured surface. No accuracy metric is claimed.</p>
+    <ul class="gaps">
+      <li><b>What improved:</b> the LARGE runs resolve the facade openings/bars and a side mass that DA3-SMALL mostly smears or leaves sparse; the LARGE clouds are denser (356,338 / 380,804 object points from 8 / 12 views vs 719,280 from 16 SMALL views, with far fewer stray speckles), and the 12-view @ 420 run gives the most complete facade among the DA3 results.</li>
+      <li><b>What did not:</b> the Poisson meshes still have holes, lumpy regions and floaters; the 8-view run splits into two disconnected pieces and the 12-view run keeps a detached upper sheet plus a side flap; fine masonry detail is soft; the outputs are vertex-coloured proxy meshes, far from the baseline's complete textured surface (65k faces with albedo texture from all 47 frames).</li>
+      <li><b>No metric:</b> these statements are from looking at the rendered cards at their default auto-framed camera; no Chamfer / PSNR / accuracy number is computed or claimed.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>How the T4 run was made to fit (technical notes, from the Colab run record)</h2>
+    <ul class="gaps">
+      <li><b>Stack:</b> torch 2.9.1+cu128 with xformers 0.0.33.post2 was needed on Colab for DA3-LARGE-1.1; weights 1.64 GB, 410,941,767 parameters, revision <code>0e109ae307c5982f319a67cf6f9f99ccdc0ec97c</code>.</li>
+      <li><b>OOM cause and fix:</b> DA3's DINOv2 attention materialised a B×heads×N×N attention mask (32–89 GB), so 16 views @ 616 px, 24 views @ 504 px and 24 views @ 644 px failed with OOM on the 16 GB T4. Broadcasting <code>attn_mask[:, None]</code> instead of <code>.repeat(1, heads, 1, 1)</code> removed the blow-up; 8 views @ 504 px and 12 views @ 420 px then fit (peak 11.1 GB / 12.3 GB allocated).</li>
+      <li><b>Poses:</b> DA3's own predicted camera poses (no COLMAP poses or intrinsics given) — no COLMAP extrinsics or intrinsics were passed, so these runs exercise DA3's own pose estimation at LARGE scale.</li>
+      <li><b>Post-processing:</b> same scripts as the local runs: thesis masks + official-exporter confidence threshold (postprocess.py) and open3d Poisson (depth 9, <=140k triangles, vertex-coloured); the 250k-point web GLBs carry the radius>2.0 outlier trim, which dropped 0 points in both runs. Confidence threshold 1.05 in both runs (percentile-40 rule of the official exporter).</li>
+      <li><b>Masking:</b> thesis masks (255 = object) nearest-resized to the processed frame — the masks are the thesis masks, not model output.</li>
+      <li><b>Not published here:</b> the raw archive <code>da3_templeRing_large.tar.gz</code>, the full PLYs, <code>prediction.npz</code> (~11 MB per run) and Colab helper files in <code>colab/</code> stay local; this page only serves the two web point-cloud GLBs and the two web Poisson GLBs per run plus the already-published baseline and DA3-SMALL assets.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Known gaps / notes</h2>
+    <ul class="gaps">
+      <li><b>Colab-measured facts:</b> inference + export times (11.33 s, 13.86 s) and peak VRAM (11,098 / 11,170 MB and 12,272 / 12,490 MB allocated / reserved) come from the Colab run record; its <code>run_info.json</code> was not copied to this machine and host RAM was not recorded locally. Exact frame indices selected on Colab are not available in the local files (the local postprocess record stores processed outputs only).</li>
+      <li><b>Only templeRing, two configurations.</b> No other scene was run with DA3-LARGE-1.1; larger view counts / resolutions OOM'd on the 16 GB T4 (see technical notes), and 12 views @ 420 px trades resolution for fitting.</li>
+      <li><b>Not a like-for-like speed or quality comparison:</b> LARGE on a T4 vs SMALL on CPU differ in model size, resolution, view count and hardware. The Colab run is an upgrade probe, not a benchmark.</li>
+      <li><b>Same post-processing caveats:</b> poses are DA3's own (relative scale, normalised outputs); object isolation uses the thesis masks; the Poisson mesh is our post-hoc open3d fit (vertex-coloured from the nearest point, not watertight); web point clouds are 250k-point subsamples (seed 42) with the radius &gt; 2.0 outlier trim (dropped 0 points in both LARGE runs).</li>
+      <li><b>Licence:</b> the DA3-LARGE family is CC BY-NC 4.0 (non-commercial / research use); DA3-SMALL used for the 12-scene comparison is Apache-2.0. Note this if results are reused.</li>
+      <li><b>No ground truth.</b> Proxy / visual comparison only.</li>
+    </ul>
+    <div class="note ok">Data location: <code>colab/&lt;run&gt;/postprocess_info.json</code> and the web GLBs under <code>site/assets/da3/colab_*.glb</code>; facts aggregated in <code>results.json → colab_large</code>. <a href="./index.html">← Main page</a> · <a href="scenes.html">All 12 scenes</a></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Generated from measured records (2026-12-20T10:55:35Z). Model: Depth Anything 3 — DA3-LARGE-1.1 (depth-anything/DA3-LARGE-1.1 @ 0e109ae307c5, CC BY-NC 4.0) on Colab Tesla T4; local reference DA3-SMALL (depth-anything/DA3-SMALL @ e08cab65ca0e, Apache-2.0), code ByteDance-Seed/Depth-Anything-3.
+    Viewer: bundled model-viewer 0.8.2. No input photographs are included on this page.
+  </div>
+</footer>
+</body>
+</html>
